@@ -1,827 +1,1591 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Check, ExternalLink, Sparkles, Calendar, FileText, GraduationCap, MessageCircleQuestion, Mail, Rocket, BookOpen, PartyPopper, Lock, Award, Flag, Zap, Phone, Target, ScrollText } from 'lucide-react';
 
-const STEPS = [
-  {
-    id: 'welcome',
-    num: '01',
-    title: 'Велком мітинг',
-    desc: 'Знайомство з командою KEVIN, пояснення плану стажування і вступне слово. Перші враження і знайомство з тими, з ким ти будеш працювати щодня.',
-    icon: Sparkles,
-    duration: '~15 хвилин · 10:30',
-    type: 'meeting',
-    highlight: 'Зустріч проводить HRG / HRD',
-  },
-  {
-    id: 'nda',
-    num: '02',
-    title: 'Підпис NDA',
-    desc: 'Стандартна процедура — договір про нерозголошення комерційної інформації. Швидко і без зайвої бюрократії.',
-    icon: FileText,
-    duration: '~30 хвилин',
-    type: 'document',
-  },
-  {
-    id: 'questionnaire',
-    num: '03',
-    title: 'Заповнення анкети співробітника',
-    desc: 'Коротка форма з персональними даними для HR-обліку. Заповнюється один раз — далі вся внутрішня логістика буде автоматизованою.',
-    icon: FileText,
-    duration: '~10 хвилин',
-    type: 'form',
-    link: 'https://docs.google.com/forms/d/e/1FAIpQLSfzY86bA8ZYlU2tPurjt4hh0w59q_9_sVVMZTsubiYv8RzaKQ/viewform',
-    linkLabel: 'Відкрити форму',
-  },
-  {
-    id: 'company-course',
-    num: '04',
-    title: 'Курс «Про компанію KEVIN»',
-    desc: 'Цінності, історія, продукт, як влаштована команда. Це фундамент — без розуміння компанії важко стати її частиною.',
-    icon: BookOpen,
-    duration: 'самостійне опрацювання',
-    type: 'course',
-    link: 'https://kevin-2024.kwiga.com/courses/kurs-pro-kompaniiu-kevin',
-    linkLabel: 'Перейти до курсу',
-  },
-  {
-    id: 'pro-course-day1',
-    num: '05',
-    title: 'Курс «Менеджер Pre-Sale» — День 1',
-    desc: 'Перша частина профільного курсу твоєї ролі — вступ у роботу pre-sale менеджера, продукт, перші техніки продажу.',
-    icon: GraduationCap,
-    duration: '~6 хв (відеоформат)',
-    type: 'course',
-    link: 'https://kevin-2024.kwiga.com/courses/menedzher-z-prodazhu-pre-saleonbording-rwl',
-    linkLabel: 'Перейти до курсу',
-  },
-  {
-    id: 'script',
-    num: '06',
-    title: 'Вивчити скрипт',
-    desc: 'Опрацюй скрипт продажу — це твій основний робочий інструмент. Розумій логіку кожного блоку, не просто завчай дослівно.',
-    icon: ScrollText,
-    duration: '~2 години',
-    type: 'study',
-    highlight: 'Звертай увагу на обробки заперечень — це найважче і найцінніше',
-  },
-  {
-    id: 'script-test',
-    num: '07',
-    title: 'Здача скрипта тренеру',
-    desc: 'Перша перевірка перед стартом дзвінків. Не хвилюйся — тренер дасть зворотний зв\'язок і допоможе доопрацювати слабкі місця.',
-    icon: Target,
-    duration: 'до 19:00 · 30 хв',
-    type: 'meeting',
-  },
-  {
-    id: 'pro-course-day2',
-    num: '08',
-    title: 'Курс «Менеджер Pre-Sale» — День 2',
-    desc: 'Друга частина профільного курсу — поглиблення в техніки продажу, складніші заперечення, робота з різними типами клієнтів.',
-    icon: GraduationCap,
-    duration: 'самостійне опрацювання',
-    type: 'course',
-    link: 'https://kevin-2024.kwiga.com/courses/menedzher-z-prodazhu-pre-saleonbording-rwl',
-    linkLabel: 'Перейти до курсу',
-  },
-  {
-    id: 'qa',
-    num: '09',
-    title: 'QA-сесія з тренером',
-    desc: 'Жива сесія Q&A — твій час задати всі питання, що накопичились після курсу і вивчення скрипта. Підготуй список — це найкорисніша година твого онбордингу.',
-    icon: MessageCircleQuestion,
-    duration: '~30 хвилин',
-    type: 'meeting',
-    highlight: 'Підготуй питання заздалегідь!',
-  },
-  {
-    id: 'launch',
-    num: '10',
-    title: 'Перший робочий день',
-    desc: 'Старт о 10:00 — робота з реальними клієнтами. Ціль на день: 10 дзвінків (від 30 секунд кожен), 1 запис на діагностику. О 19:00 — заповнення звіту з результатами дня. 🚀',
-    icon: Rocket,
-    duration: '10:00 → 19:00',
-    type: 'final',
-  },
-];
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<script>document.documentElement.className+=" js";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#FFD300" />
+<title>KEVIN · План стажування Pre-Sale менеджера</title>
+<meta name="description" content="Інтерактивний план стажування Pre-Sale менеджера KEVIN: 10 кроків, 3 дні адаптації — від велком мітингу до екзамену по CRM." />
 
-const COURSES = [
-  {
-    id: 'about',
-    title: 'Про компанію KEVIN',
-    desc: 'Базовий курс для всіх нових співробітників. Місія, цінності, продукт, команда.',
-    link: 'https://kevin-2024.kwiga.com/courses/kurs-pro-kompaniiu-kevin',
-    icon: BookOpen,
-    accent: '#FFD84D',
-  },
-  {
-    id: 'presale',
-    title: 'Курс «Менеджер Pre-Sale»',
-    desc: 'Спеціалізований курс твоєї ролі. Скрипти, заперечення, техніки продажу, робота з клієнтами.',
-    link: 'https://kevin-2024.kwiga.com/courses/menedzher-z-prodazhu-pre-saleonbording-rwl',
-    icon: Phone,
-    accent: '#1A1A1A',
-  },
-];
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FFD300'/%3E%3Ctext x='50' y='72' font-family='Montserrat,sans-serif' font-size='64' font-weight='900' text-anchor='middle' fill='%2356433b'%3EK%3C/text%3E%3C/svg%3E" />
 
-const STORAGE_KEY = 'kevin_presale_onboarding_progress_v1';
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-export default function OnboardingRoadmap() {
-  const [completed, setCompleted] = useState({});
-  const [loaded, setLoaded] = useState(false);
-  const [showConfetti, setShowConfetti] = useState(false);
-  const [expandedStep, setExpandedStep] = useState(null);
-  const prevAllDone = useRef(false);
+<style>
+  :root{
+    /* ===== Design tokens ===== */
+    --yellow:#FFD300;
+    --yellow-050:#FFFBE5;
+    --yellow-100:#FFF2B8;
+    --yellow-200:#FFE87A;
+    --yellow-line:#E8BE00;
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const result = await window.storage.get(STORAGE_KEY);
-        if (result && result.value) {
-          const data = JSON.parse(result.value);
-          setCompleted(data.completed || {});
-        }
-      } catch (e) { /* nothing saved yet */ }
-      setLoaded(true);
-    })();
-  }, []);
+    --teal:#3DB4BF;
+    --teal-050:#EEF9FA;
+    --teal-100:#DCF1F3;
+    --teal-200:#A8DEE4;
+    --teal-deep:#2A8B94;
 
-  const completedCount = Object.values(completed).filter(Boolean).length;
-  const progress = Math.round((completedCount / STEPS.length) * 100);
-  const allDone = completedCount === STEPS.length;
+    --brown:#56433b;
+    --brown-700:#3E2F29;
+    --brown-500:#7A6459;
+    --brown-400:#8A7469;
+    --brown-300:#B3A197;
 
-  useEffect(() => {
-    if (allDone && !prevAllDone.current && loaded) {
-      setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 5000);
+    --bg:#FBF9F4;
+    --bg-elev:#FFFFFF;
+    --line:rgba(86,67,59,.12);
+    --line-strong:rgba(86,67,59,.20);
+
+    --r-xs:10px;
+    --r-sm:14px;
+    --r-md:18px;
+    --r-lg:22px;
+    --r-xl:28px;
+    --r-pill:100px;
+
+    --shadow-sm:0 2px 8px rgba(86,67,59,.05);
+    --shadow-md:0 10px 30px rgba(86,67,59,.07);
+    --shadow-lg:0 20px 48px rgba(86,67,59,.13);
+    --shadow-glow:0 0 0 4px rgba(255,211,0,.22);
+
+    --ease:cubic-bezier(.4,0,.2,1);
+    --ease-out:cubic-bezier(.16,1,.3,1);
+
+    /* висота липкої шапки — перераховується JS-ом */
+    --topbar-h:110px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{
+    scroll-behavior:smooth;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  }
+  body{
+    font-family:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    background:var(--bg);color:var(--brown);line-height:1.55;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    overflow-x:hidden;position:relative;min-height:100vh;
+    overflow-wrap:break-word;
+  }
+  /* overflow:clip не створює контейнер прокрутки, тож липка шапка не ламається */
+  @supports (overflow:clip){
+    html,body{overflow-x:clip}
+  }
+  body.modal-open{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  button{
+    font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  img,svg{display:block;max-width:100%}
+  h1,h2,h3,h4,p,li,span,b,small,a{overflow-wrap:anywhere}
+
+  ::selection{background:var(--yellow);color:var(--brown-700)}
+
+  /* ===== Фон: dot grid + неонові свічення ===== */
+  .bg-dots{
+    position:fixed;inset:0;z-index:-2;
+    background-image:radial-gradient(rgba(86,67,59,.14) 1.1px, transparent 1.1px);
+    background-size:22px 22px;background-position:-6px -6px;
+    -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.4) 55%,rgba(0,0,0,.1));
+    mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.4) 55%,rgba(0,0,0,.1));
+    pointer-events:none;
+  }
+  .bg-fx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  .glow{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none}
+  .glow.g1{width:560px;height:560px;background:rgba(255,211,0,.42);top:-180px;right:-140px}
+  .glow.g2{width:440px;height:440px;background:rgba(61,180,191,.22);top:48%;left:-200px}
+  .glow.g3{width:480px;height:480px;background:rgba(255,211,0,.28);bottom:-200px;right:-160px}
+  .glow.g4{width:320px;height:320px;background:rgba(61,180,191,.18);top:22%;right:-100px}
+
+  .wrap{max-width:1440px;margin:0 auto;padding-left:24px;padding-right:24px}
+  @supports(padding:max(0px)){
+    .wrap{
+      padding-left:max(24px, env(safe-area-inset-left, 0px));
+      padding-right:max(24px, env(safe-area-inset-right, 0px));
     }
-    prevAllDone.current = allDone;
-  }, [allDone, loaded]);
+  }
 
-  const toggle = async (id) => {
-    const next = { ...completed, [id]: !completed[id] };
-    if (!next[id]) delete next[id];
-    setCompleted(next);
-    try {
-      await window.storage.set(STORAGE_KEY, JSON.stringify({ completed: next, updatedAt: Date.now() }));
-    } catch (e) { /* fail silently */ }
-  };
+  /* ===== TOPBAR ===== */
+  .topbar{
+    position:sticky;top:0;z-index:50;background:rgba(251,249,244,.82);
+    backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);
+    border-bottom:1px solid var(--line);
+  }
+  .progress-track{height:4px;background:rgba(86,67,59,.07);position:relative;overflow:hidden}
+  .progress-bar{
+    height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--teal));
+    transition:width .55s var(--ease-out);border-radius:0 4px 4px 0;
+  }
+  .progress-bar::after{
+    content:'';position:absolute;right:0;top:0;bottom:0;width:60px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.55));
+    animation:shimmer 2.4s infinite;
+  }
+  @keyframes shimmer{0%{transform:translateX(-60px)}100%{transform:translateX(60px)}}
 
-  const reset = async () => {
-    if (!window.confirm('Скинути весь прогрес? Це не можна буде скасувати.')) return;
-    setCompleted({});
-    try { await window.storage.delete(STORAGE_KEY); } catch (e) {}
-  };
+  .navrow{
+    display:flex;align-items:center;gap:14px;
+    padding:12px 24px;max-width:1440px;margin:0 auto;
+  }
+  @supports(padding:max(0px)){
+    .navrow{
+      padding-left:max(24px, env(safe-area-inset-left, 0px));
+      padding-right:max(24px, env(safe-area-inset-right, 0px));
+    }
+  }
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;min-width:0}
+  .brand-logo{width:44px;height:28px;flex:0 0 auto}
+  .brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .brand-txt b{font-size:12.5px;font-weight:900;letter-spacing:-.01em;color:var(--brown-700)}
+  .brand-txt small{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brown-400)}
 
-  return (
-    <div style={{
-      fontFamily: "'Manrope', -apple-system, sans-serif",
-      background: '#FAFAF0',
-      minHeight: '100vh',
-      color: '#1A1A1A',
-      position: 'relative',
-      overflow: 'hidden',
-    }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800;9..144,900&family=Manrope:wght@400;500;600;700;800&display=swap');
-        
-        * { box-sizing: border-box; }
-        
-        @keyframes pulse-ring {
-          0%, 100% { transform: scale(1); opacity: 0.4; }
-          50% { transform: scale(1.15); opacity: 0; }
-        }
-        
-        @keyframes float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-8px); }
-        }
-        
-        @keyframes shimmer {
-          0% { background-position: -200% 0; }
-          100% { background-position: 200% 0; }
-        }
-        
-        @keyframes confetti-fall {
-          0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
-          100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-        }
-        
-        @keyframes pop-in {
-          0% { transform: scale(0); opacity: 0; }
-          70% { transform: scale(1.1); }
-          100% { transform: scale(1); opacity: 1; }
-        }
-        
-        @keyframes slide-up {
-          0% { transform: translateY(40px); opacity: 0; }
-          100% { transform: translateY(0); opacity: 1; }
-        }
-        
-        @keyframes draw-line {
-          0% { stroke-dashoffset: 1000; }
-          100% { stroke-dashoffset: 0; }
-        }
-        
-        .step-card {
-          transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        
-        .step-card:hover {
-          transform: translateY(-4px);
-        }
-        
-        .checkbox-btn {
-          transition: all 0.2s ease;
-        }
-        
-        .checkbox-btn:hover {
-          transform: scale(1.08);
-        }
-        
-        .checkbox-btn:active {
-          transform: scale(0.92);
-        }
-        
-        .link-btn {
-          transition: all 0.2s ease;
-          position: relative;
-        }
-        
-        .link-btn::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: rgba(0,0,0,0.05);
-          opacity: 0;
-          transition: opacity 0.2s;
-          border-radius: inherit;
-        }
-        
-        .link-btn:hover::after { opacity: 1; }
-        .link-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 0 #1A1A1A !important; }
-        
-        .progress-fill {
-          background: linear-gradient(90deg, #FFD84D 0%, #F5C800 50%, #FFD84D 100%);
-          background-size: 200% 100%;
-          animation: shimmer 3s ease-in-out infinite;
-        }
-        
-        .hero-blob {
-          animation: float 6s ease-in-out infinite;
-        }
-        
-        .pulse-dot {
-          animation: pulse-ring 2s ease-out infinite;
-        }
-        
-        .confetti-piece {
-          position: fixed;
-          width: 12px;
-          height: 12px;
-          top: -20px;
-          z-index: 100;
-          animation: confetti-fall 3s linear forwards;
-        }
-        
-        @media (max-width: 768px) {
-          .desktop-only { display: none !important; }
-        }
-        
-        @media (min-width: 769px) {
-          .mobile-only { display: none !important; }
-        }
-      `}</style>
+  .navpills{
+    display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-left:8px;
+    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  }
+  .navpills::-webkit-scrollbar{display:none}
+  .navpill{
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1.5px solid var(--line);background:var(--bg-elev);padding:8px 15px;
+    border-radius:var(--r-pill);font-size:12px;font-weight:700;white-space:nowrap;
+    transition:.22s var(--ease);color:var(--brown);flex:0 0 auto;
+  }
+  .navpill:hover{border-color:var(--yellow-line);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+  .navpill.active{background:var(--yellow);border-color:var(--yellow);color:var(--brown-700);box-shadow:0 6px 16px rgba(255,211,0,.42)}
 
-      {/* Decorative background grain */}
-      <div style={{
-        position: 'fixed', inset: 0, pointerEvents: 'none',
-        background: 'radial-gradient(circle at 10% 20%, rgba(255,216,77,0.15) 0%, transparent 50%), radial-gradient(circle at 90% 80%, rgba(255,216,77,0.1) 0%, transparent 50%)',
-        zIndex: 0,
-      }} />
+  .counter{
+    margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--bg-elev);
+    border:1.5px solid var(--line);border-radius:var(--r-pill);padding:8px 14px 8px 10px;
+    font-size:12px;font-weight:800;white-space:nowrap;box-shadow:var(--shadow-sm);
+  }
+  .counter-ring{
+    width:22px;height:22px;border-radius:50%;
+    background:conic-gradient(var(--teal) calc(var(--p,0) * 1%), rgba(86,67,59,.14) 0);
+    display:grid;place-items:center;transition:.4s var(--ease-out);
+  }
+  .counter-ring::before{content:'';width:14px;height:14px;border-radius:50%;background:var(--bg-elev)}
+  .counter .num{color:var(--teal-deep);font-variant-numeric:tabular-nums}
+  .counter.done-all{background:var(--teal);border-color:var(--teal);color:#fff}
+  .counter.done-all .num{color:#fff}
+  .counter.done-all .counter-ring{background:conic-gradient(#fff 100%, #fff 0)}
+  .counter.done-all .counter-ring::before{background:var(--teal)}
 
-      {/* Confetti */}
-      {showConfetti && (
-        <>
-          {Array.from({ length: 80 }).map((_, i) => {
-            const colors = ['#FFD84D', '#1A1A1A', '#F5C800', '#E8522A', '#2E8B47'];
-            return (
-              <div key={i} className="confetti-piece" style={{
-                left: `${Math.random() * 100}%`,
-                background: colors[Math.floor(Math.random() * colors.length)],
-                animationDelay: `${Math.random() * 2}s`,
-                animationDuration: `${2 + Math.random() * 2}s`,
-                borderRadius: Math.random() > 0.5 ? '50%' : '2px',
-                width: `${8 + Math.random() * 8}px`,
-                height: `${8 + Math.random() * 8}px`,
-              }} />
-            );
-          })}
-        </>
-      )}
+  /* ===== HERO (centered composition) ===== */
+  .hero{
+    padding-top:64px;padding-bottom:44px;position:relative;text-align:left;isolation:isolate;
+    display:flex;flex-direction:column;gap:34px;
+  }
+  .hero-top{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+  .hero-main{display:grid;grid-template-columns:1fr;gap:22px;min-width:0}
+  .hero-title{min-width:0}
+  .hero-aside{display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-width:0}
+  /* Розділювач між вступним блоком і маршрутом */
+  .hero-split{height:1px;background:var(--line);margin:2px 0 0}
+  @media (min-width:1024px){
+    .hero{padding-top:74px;padding-bottom:52px;gap:40px}
+    .hero-main{gap:24px}
+  }
+  .hero-rings{
+    position:absolute;top:0;right:0;left:auto;transform:none;
+    width:min(760px,72vw);max-width:100%;aspect-ratio:1;
+    pointer-events:none;z-index:-1;opacity:.5;
+  }
+  .hero-rings::before,
+  .hero-rings::after{
+    content:'';position:absolute;inset:0;border-radius:50%;
+    border:1.5px dashed rgba(86,67,59,.13);
+  }
+  .hero-rings::after{inset:17%;border-color:rgba(86,67,59,.09)}
 
-      {/* Sticky progress bar */}
-      <div style={{
-        position: 'sticky', top: 0, zIndex: 50,
-        background: 'rgba(250, 250, 240, 0.95)',
-        backdropFilter: 'blur(12px)',
-        borderBottom: '2px solid #1A1A1A',
-        padding: '12px 0',
-      }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{
-            fontFamily: "'Fraunces', serif",
-            fontWeight: 900,
-            fontSize: 18,
-            letterSpacing: '-0.02em',
-            whiteSpace: 'nowrap',
-          }}>
-            KEVIN <span style={{ background: '#FFD84D', padding: '2px 8px', borderRadius: 4 }}>·</span> Pre-Sale
-          </div>
-          <div style={{ flex: 1, height: 14, background: '#1A1A1A', borderRadius: 100, padding: 2, position: 'relative', overflow: 'hidden' }}>
-            <div className="progress-fill" style={{
-              width: `${progress}%`,
-              height: '100%',
-              borderRadius: 100,
-              transition: 'width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)',
-              minWidth: progress > 0 ? 14 : 0,
-            }} />
-          </div>
-          <div style={{ fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap', minWidth: 65, textAlign: 'right' }}>
-            {completedCount}/{STEPS.length} <span style={{ color: '#888' }}>· {progress}%</span>
-          </div>
-        </div>
-      </div>
+  .hero-logo{
+    display:block;height:78px;width:auto;aspect-ratio:561/350;
+    filter:drop-shadow(0 12px 26px rgba(86,67,59,.14));
+  }
 
-      {/* HERO */}
-      <section style={{ position: 'relative', padding: '80px 20px 60px', maxWidth: 1100, margin: '0 auto' }}>
-        <div className="hero-blob" style={{
-          position: 'absolute', top: 40, right: -80,
-          width: 280, height: 280,
-          background: '#FFD84D',
-          borderRadius: '60% 40% 50% 50% / 50% 60% 40% 50%',
-          opacity: 0.6,
-          zIndex: 0,
-          filter: 'blur(2px)',
-        }} className="desktop-only" />
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    background:var(--brown-700);color:var(--yellow);
+    padding:10px 20px;border-radius:var(--r-pill);
+    font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+    border:1.5px solid rgba(255,211,0,.32);
+    box-shadow:0 14px 30px rgba(86,67,59,.22);
+  }
+  .eyebrow::before{
+    content:'';flex:0 0 auto;width:7px;height:7px;border-radius:50%;
+    background:var(--yellow);box-shadow:0 0 12px rgba(255,211,0,.85);
+  }
 
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            background: '#1A1A1A', color: '#FAFAF0',
-            padding: '6px 14px', borderRadius: 100,
-            fontSize: 12, fontWeight: 700, letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            marginBottom: 24,
-            animation: 'slide-up 0.6s ease-out',
-          }}>
-            <Flag size={14} /> Програма стажування
-          </div>
+  .hero-pre{
+    margin:0;font-size:15px;font-weight:500;color:var(--brown-400);
+    letter-spacing:.02em;
+  }
 
-          <h1 style={{
-            fontFamily: "'Fraunces', serif",
-            fontWeight: 900,
-            fontSize: 'clamp(44px, 9vw, 96px)',
-            lineHeight: 0.95,
-            letterSpacing: '-0.04em',
-            margin: 0,
-            animation: 'slide-up 0.7s ease-out',
-          }}>
-            Привіт у команді<br/>
-            <span style={{ position: 'relative', display: 'inline-block' }}>
-              <span style={{ position: 'relative', zIndex: 1 }}>KEVIN</span>
-              <span style={{
-                position: 'absolute', left: '-4px', right: '-4px', bottom: '8%', height: '38%',
-                background: '#FFD84D', zIndex: 0,
-              }} />
-            </span>
-            <span style={{ display: 'inline-block', marginLeft: 12, fontStyle: 'italic', fontWeight: 400 }}>👋</span>
-          </h1>
+  .hero h1{
+    margin-top:10px;font-weight:900;
+    font-size:clamp(34px,5.6vw,68px);
+    line-height:1;letter-spacing:-.04em;
+    color:var(--brown-700);max-width:20ch;
+    text-wrap:balance;
+  }
+  .hero h1 .accent{
+    position:relative;display:inline-block;color:var(--brown-700);
+  }
+  .hero h1 .accent::after{
+    content:'';position:absolute;left:-.06em;right:-.06em;bottom:.02em;
+    height:.14em;background:var(--yellow);border-radius:3px;z-index:-1;
+  }
+  .mark{color:inherit;font-weight:inherit;display:inline}
 
-          <p style={{
-            fontSize: 'clamp(16px, 2vw, 20px)',
-            lineHeight: 1.5,
-            maxWidth: 600,
-            margin: '32px 0 0',
-            color: '#2A2A2A',
-            animation: 'slide-up 0.8s ease-out',
-          }}>
-            Це твій <strong>персональний роудмап стажування</strong> на позицію Pre-Sale менеджера. 
-            10 кроків — від першого мітингу до перших дзвінків з реальними клієнтами. 
-            Прогрес зберігається автоматично, можеш повертатися сюди з будь-якого пристрою.
-          </p>
+  .hero-tag{
+    margin:0;display:inline-flex;align-items:center;gap:12px;
+    background:var(--teal-100);border:1.5px solid rgba(61,180,191,.4);
+    color:var(--teal-deep);padding:11px 22px;border-radius:var(--r-pill);
+    font-size:13px;font-weight:800;box-shadow:var(--shadow-sm);
+    flex-wrap:wrap;justify-content:center;max-width:100%;
+  }
+  .hero-tag i{
+    display:inline-block;width:4px;height:4px;background:currentColor;
+    border-radius:50%;opacity:.5;font-style:normal;
+  }
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 32, animation: 'slide-up 0.9s ease-out' }}>
-            {[
-              { label: '10 кроків', icon: Flag },
-              { label: '3 дні адаптації', icon: Calendar },
-              { label: '2 курси на Kwiga', icon: BookOpen },
-              { label: 'Прогрес зберігається', icon: Check },
-            ].map((tag, i) => (
-              <div key={i} style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6,
-                background: 'white',
-                border: '1.5px solid #1A1A1A',
-                padding: '8px 14px',
-                borderRadius: 100,
-                fontSize: 13,
-                fontWeight: 600,
-              }}>
-                <tag.icon size={14} /> {tag.label}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+  .hero .lead{
+    max-width:none;margin:0;
+    font-size:clamp(15px,1.15vw,19.5px);font-weight:500;color:var(--brown-500);line-height:1.6;
+  }
 
-      {/* ROADMAP */}
-      <section style={{ position: 'relative', padding: '40px 20px 80px', maxWidth: 1100, margin: '0 auto' }}>
-        <div style={{ marginBottom: 48, position: 'relative' }}>
-          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginBottom: 8 }}>
-            Стежка стажування
-          </div>
-          <h2 style={{
-            fontFamily: "'Fraunces', serif",
-            fontWeight: 800,
-            fontSize: 'clamp(28px, 4vw, 44px)',
-            margin: 0,
-            letterSpacing: '-0.02em',
-          }}>
-            Твій маршрут — крок за кроком
-          </h2>
-        </div>
+  /* ===== ROADMAP overview ===== */
+  .roadmap{
+    margin:0;background:var(--bg-elev);border:1.5px solid var(--line);
+    border-radius:var(--r-xl);padding:26px;box-shadow:var(--shadow-md);position:relative;overflow:hidden;
+    text-align:left;width:100%;
+  }
+  .roadmap::before{
+    content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;
+    background:radial-gradient(circle,rgba(255,211,0,.35),transparent 70%);border-radius:50%;
+  }
+  .roadmap-h{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;
+    position:relative;flex-wrap:wrap;
+  }
+  .roadmap-h h3{font-size:14px;font-weight:900;letter-spacing:-.01em;color:var(--brown-700)}
+  .roadmap-h small{font-size:11px;font-weight:700;color:var(--brown-400);letter-spacing:.06em;text-transform:uppercase}
 
-        <div style={{ position: 'relative' }}>
-          {/* Vertical connecting line */}
-          <div style={{
-            position: 'absolute',
-            left: 'clamp(28px, 5vw, 50px)',
-            top: 30,
-            bottom: 30,
-            width: 3,
-            background: `repeating-linear-gradient(to bottom, #1A1A1A 0 8px, transparent 8px 16px)`,
-            zIndex: 0,
-          }} />
+  .roadmap-steps{
+    display:grid;grid-template-columns:repeat(10,1fr);gap:6px;position:relative;
+  }
+  .rstep{
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:8px 4px;
+    border-radius:var(--r-sm);transition:.22s;cursor:pointer;text-align:center;position:relative;
+    min-width:0;min-height:44px;
+  }
+  .rstep:hover{background:var(--yellow-050)}
+  .rstep:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .rstep:active{transform:scale(.96)}
+  .rstep-dot{
+    width:34px;height:34px;border-radius:50%;background:var(--bg);border:2px solid var(--line-strong);
+    display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--brown-400);
+    transition:.25s var(--ease-out);flex:0 0 auto;
+  }
+  .rstep-lbl{
+    font-size:10px;font-weight:700;color:var(--brown-500);line-height:1.25;
+    overflow-wrap:anywhere;max-width:100%;
+  }
+  .rstep.done .rstep-dot{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 6px 14px rgba(61,180,191,.36)}
+  .rstep.done .rstep-lbl{color:var(--teal-deep)}
+  .rstep.current .rstep-dot{background:var(--yellow);border-color:var(--yellow);color:var(--brown-700);box-shadow:var(--shadow-glow)}
 
-          {STEPS.map((step, idx) => {
-            const isDone = !!completed[step.id];
-            const isExpanded = expandedStep === step.id;
-            const Icon = step.icon;
-            const isFinal = step.type === 'final';
-            return (
-              <div key={step.id} className="step-card" style={{
-                position: 'relative',
-                display: 'flex',
-                gap: 'clamp(16px, 3vw, 28px)',
-                marginBottom: 24,
-                animation: `slide-up 0.5s ease-out both`,
-                animationDelay: `${idx * 80}ms`,
-              }}>
-                {/* Node circle */}
-                <div style={{
-                  position: 'relative',
-                  width: 'clamp(56px, 10vw, 100px)',
-                  flexShrink: 0,
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  justifyContent: 'center',
-                  zIndex: 1,
-                }}>
-                  <div style={{
-                    width: 'clamp(56px, 10vw, 100px)',
-                    height: 'clamp(56px, 10vw, 100px)',
-                    borderRadius: isFinal ? '20px' : '50%',
-                    background: isDone ? '#1A1A1A' : (isFinal ? '#FFD84D' : 'white'),
-                    border: '3px solid #1A1A1A',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontFamily: "'Fraunces', serif",
-                    fontWeight: 900,
-                    fontSize: 'clamp(20px, 3vw, 32px)',
-                    color: isDone ? '#FFD84D' : '#1A1A1A',
-                    boxShadow: isDone ? '4px 4px 0 #FFD84D' : (isFinal ? '4px 4px 0 #1A1A1A' : '4px 4px 0 #FFD84D'),
-                    transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                    position: 'relative',
-                  }}>
-                    {isDone ? <Check size={32} strokeWidth={3} /> : (isFinal && allDone ? <Rocket size={36} /> : step.num)}
-                    {isFinal && !isDone && (
-                      <div className="pulse-dot" style={{
-                        position: 'absolute', inset: -3,
-                        borderRadius: '20px',
-                        border: '3px solid #1A1A1A',
-                      }} />
-                    )}
-                  </div>
-                </div>
+  /* ===== STAGE ===== */
+  .stage{padding-top:44px;padding-bottom:6px;scroll-margin-top:calc(var(--topbar-h) + 14px)}
+  .stage-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .stage-badge{
+    display:inline-flex;align-items:center;gap:11px;background:var(--brown-700);color:var(--yellow);
+    padding:12px 20px;border-radius:var(--r-pill);font-weight:800;font-size:14px;
+    box-shadow:0 12px 28px rgba(86,67,59,.22);
+  }
+  .stage-badge .n{
+    width:26px;height:26px;border-radius:50%;background:var(--yellow);color:var(--brown-700);
+    display:grid;place-items:center;font-size:12px;font-weight:900;
+  }
+  .stage-date{
+    background:var(--teal-050);border:1.5px solid rgba(61,180,191,.4);color:var(--teal-deep);
+    padding:9px 15px;border-radius:var(--r-pill);font-size:12.5px;font-weight:800;
+  }
+  .stage-sub{font-size:14.5px;color:var(--brown-500);font-weight:500;margin:14px 0 0;max-width:82ch;line-height:1.6}
 
-                {/* Card */}
-                <div style={{
-                  flex: 1,
-                  background: isDone ? '#FFFDF0' : 'white',
-                  border: '2.5px solid #1A1A1A',
-                  borderRadius: 16,
-                  padding: 'clamp(20px, 2.5vw, 28px)',
-                  position: 'relative',
-                  boxShadow: isDone ? '6px 6px 0 #1A1A1A' : '6px 6px 0 #FFD84D',
-                  transition: 'all 0.3s ease',
-                  opacity: isDone ? 0.92 : 1,
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
-                    <div style={{
-                      width: 36, height: 36, borderRadius: 10,
-                      background: '#FFD84D',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      flexShrink: 0,
-                    }}>
-                      <Icon size={20} strokeWidth={2.5} />
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <h3 style={{
-                        fontFamily: "'Fraunces', serif",
-                        fontWeight: 700,
-                        fontSize: 'clamp(18px, 2.4vw, 24px)',
-                        margin: 0,
-                        lineHeight: 1.2,
-                        letterSpacing: '-0.01em',
-                        textDecoration: isDone ? 'line-through' : 'none',
-                        textDecorationColor: '#FFD84D',
-                        textDecorationThickness: 3,
-                      }}>
-                        {step.title}
-                      </h3>
-                      <div style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 5,
-                        marginTop: 6,
-                        fontSize: 12, fontWeight: 600, color: '#666',
-                      }}>
-                        <Calendar size={12} /> {step.duration}
-                      </div>
-                    </div>
-                  </div>
+  /* ===== TIMELINE RAIL ===== */
+  .rail{position:relative;padding-left:44px;margin-top:26px}
+  .rail::before{
+    content:'';position:absolute;left:15px;top:10px;bottom:10px;width:2px;
+    background:linear-gradient(180deg,var(--yellow) 0%,rgba(61,180,191,.6) 100%);border-radius:2px;
+  }
+  .node{position:relative;margin-bottom:16px}
+  .node::before{
+    content:'';position:absolute;left:-36px;top:28px;width:14px;height:14px;border-radius:50%;
+    background:var(--yellow);border:3px solid var(--bg);
+    box-shadow:0 0 0 3px rgba(255,211,0,.35);transition:.3s;z-index:2;
+  }
+  .node.teal::before{background:var(--teal);box-shadow:0 0 0 3px rgba(61,180,191,.3)}
+  .node.done::before{background:var(--teal-deep);box-shadow:0 0 0 3px rgba(61,180,191,.45);animation:pulseDone .5s var(--ease-out)}
+  @keyframes pulseDone{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
 
-                  <p style={{
-                    fontSize: 'clamp(14px, 1.6vw, 15.5px)',
-                    lineHeight: 1.55,
-                    margin: '12px 0 0',
-                    color: '#2A2A2A',
-                  }}>
-                    {step.desc}
-                  </p>
+  /* ===== CARD ===== */
+  .card{
+    background:var(--bg-elev);border:1.5px solid var(--line);border-radius:var(--r-lg);
+    box-shadow:var(--shadow-md);transition:.28s var(--ease-out);padding:22px 22px 20px;position:relative;
+    scroll-margin-top:calc(var(--topbar-h) + 20px);
+  }
+  .card:hover{box-shadow:var(--shadow-lg);border-color:rgba(255,211,0,.55);transform:translateY(-2px)}
+  .card.done{
+    border-color:rgba(61,180,191,.55);
+    background:linear-gradient(180deg,rgba(220,241,243,.4),var(--bg-elev) 55%);
+  }
+  .card.done::after{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:var(--teal);border-radius:var(--r-lg) var(--r-lg) 0 0;
+  }
+  .card-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:nowrap}
+  .ico{
+    flex:0 0 auto;width:44px;height:44px;border-radius:14px;background:var(--yellow-100);
+    display:grid;place-items:center;border:1.5px solid rgba(232,190,0,.45);transition:.25s;
+  }
+  .ico svg{width:20px;height:20px;stroke:var(--brown-700);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .ico.teal{background:var(--teal-100);border-color:rgba(61,180,191,.35)}
+  .ico.teal svg{stroke:var(--teal-deep)}
+  .card:hover .ico{transform:rotate(-6deg) scale(1.05)}
 
-                  {step.highlight && (
-                    <div style={{
-                      marginTop: 14,
-                      padding: '10px 14px',
-                      background: '#FFF4C2',
-                      borderLeft: '4px solid #C49A00',
-                      borderRadius: '0 8px 8px 0',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      fontStyle: 'italic',
-                      color: '#5C4500',
-                    }}>
-                      💡 {step.highlight}
-                    </div>
-                  )}
+  .head-txt{flex:1;min-width:0}
+  .card-kicker{
+    display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--brown-400);
+  }
+  .card-kicker::after{content:'';flex:1;height:1px;background:var(--line);max-width:60px}
+  .card-title{
+    display:block;font-size:clamp(16.5px,2.2vw,19.5px);font-weight:800;letter-spacing:-.02em;
+    line-height:1.25;margin-top:6px;color:var(--brown-700);
+  }
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .tag{font-size:11px;font-weight:700;padding:5px 11px;border-radius:var(--r-pill);background:var(--bg);border:1px solid var(--line);color:var(--brown-500)}
+  .tag.y{background:var(--yellow-100);border-color:rgba(232,190,0,.5);color:var(--brown-700)}
+  .tag.t{background:var(--teal-100);border-color:rgba(61,180,191,.4);color:var(--teal-deep)}
+  .tag.req{background:#FDECEC;border-color:#F0BDBD;color:#A93B3B}
 
-                  {/* Action row */}
-                  <div style={{
-                    display: 'flex', alignItems: 'stretch', gap: 10, marginTop: 18, flexWrap: 'wrap',
-                  }}>
-                    {step.link && (
-                      <a
-                        href={step.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link-btn"
-                        style={{
-                          flex: '1 1 auto',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: 8,
-                          background: '#1A1A1A',
-                          color: '#FFD84D',
-                          padding: '14px 20px',
-                          borderRadius: 12,
-                          fontWeight: 700,
-                          fontSize: 14,
-                          textDecoration: 'none',
-                          minHeight: 52,
-                          border: '2.5px solid #1A1A1A',
-                          boxShadow: '4px 4px 0 #FFD84D',
-                          textAlign: 'center',
-                        }}
-                      >
-                        <ExternalLink size={16} strokeWidth={2.5} />
-                        {step.linkLabel}
-                      </a>
-                    )}
-                    <button
-                      onClick={() => toggle(step.id)}
-                      className="checkbox-btn"
-                      aria-label={isDone ? 'Скасувати виконання' : 'Позначити виконано'}
-                      style={{
-                        flex: step.link ? '0 0 auto' : '1 1 auto',
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 8,
-                        background: isDone ? '#FFD84D' : 'white',
-                        color: '#1A1A1A',
-                        padding: '14px 20px',
-                        borderRadius: 12,
-                        fontWeight: 700,
-                        fontSize: 14,
-                        border: '2.5px solid #1A1A1A',
-                        minHeight: 52,
-                        minWidth: 56,
-                        boxShadow: isDone ? '4px 4px 0 #1A1A1A' : '4px 4px 0 #888',
-                        fontFamily: 'inherit',
-                      }}
-                    >
-                      {isDone ? <><Check size={18} strokeWidth={3} /> Виконано</> : <>Позначити готово</>}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+  /* ===== CHECK ===== */
+  .check-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto;position:relative}
+  .check-input{
+    position:absolute;inset:0;width:100%;height:100%;margin:0;
+    opacity:0;-webkit-appearance:none;appearance:none;cursor:pointer;z-index:2;
+  }
+  /* базовий відгук на позначку — працює в будь-якому браузері й без JS */
+  .check-input:checked ~ .check{
+    background:var(--teal);border-color:var(--teal);box-shadow:0 8px 20px rgba(61,180,191,.4);
+  }
+  .check-input:checked ~ .check svg{stroke:#fff;animation:checkPop .35s var(--ease-out)}
+  .check-input:checked ~ .check-label{color:var(--teal-deep)}
+  .check{
+    width:42px;height:42px;border-radius:50%;background:var(--bg-elev);
+    border:2.5px solid var(--line);display:grid;place-items:center;transition:.22s var(--ease-out);
+    position:relative;
+  }
+  .check svg{width:19px;height:19px;stroke:rgba(86,67,59,.28);fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;transition:.22s}
+  .check:hover{border-color:var(--teal);transform:scale(1.08)}
+  .check:hover svg{stroke:var(--teal)}
+  .check:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+  .check-input:focus-visible ~ .check{outline:3px solid var(--teal);outline-offset:3px}
+  .card.done .check{background:var(--teal);border-color:var(--teal);box-shadow:0 8px 20px rgba(61,180,191,.4)}
+  .card.done .check svg{stroke:#fff;animation:checkPop .35s var(--ease-out)}
+  @keyframes checkPop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+  .check-label{
+    display:block;cursor:pointer;font-size:9.5px;font-weight:800;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--brown-400);text-align:center;max-width:64px;
+  }
 
-      {/* COURSES */}
-      <section style={{
-        background: '#1A1A1A',
-        padding: '80px 20px',
-        position: 'relative',
-        overflow: 'hidden',
-      }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', position: 'relative', zIndex: 1 }}>
-          <div style={{ marginBottom: 40 }}>
-            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.15em', color: '#FFD84D', textTransform: 'uppercase', marginBottom: 8 }}>
-              Бібліотека курсів
-            </div>
-            <h2 style={{
-              fontFamily: "'Fraunces', serif",
-              fontWeight: 800,
-              fontSize: 'clamp(28px, 4vw, 44px)',
-              margin: 0,
-              color: '#FAFAF0',
-              letterSpacing: '-0.02em',
-            }}>
-              Усі матеріали — в одному місці
-            </h2>
-          </div>
+  /* --- Стан «пройдено» без JS (:has) — окремі правила, щоб не ламати старі рушії --- */
+  .card:has(.check-input:checked){
+    border-color:rgba(61,180,191,.55);
+    background:linear-gradient(180deg,rgba(220,241,243,.4),var(--bg-elev) 55%);
+  }
+  .card:has(.check-input:checked)::after{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:var(--teal);border-radius:var(--r-lg) var(--r-lg) 0 0;
+  }
+  .card:has(.check-input:checked) .check{
+    background:var(--teal);border-color:var(--teal);box-shadow:0 8px 20px rgba(61,180,191,.4);
+  }
+  .card:has(.check-input:checked) .check svg{stroke:#fff}
+  .card:has(.check-input:checked) .check-label{color:var(--teal-deep)}
+  .node:has(.check-input:checked)::before{
+    background:var(--teal-deep);box-shadow:0 0 0 3px rgba(61,180,191,.45);
+  }
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
-            {COURSES.map((course, i) => (
-              <a
-                key={course.id}
-                href={course.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-btn"
-                style={{
-                  background: course.accent === '#1A1A1A' ? '#2A2A2A' : course.accent,
-                  border: `2.5px solid ${course.accent === '#1A1A1A' ? '#FFD84D' : '#1A1A1A'}`,
-                  borderRadius: 20,
-                  padding: 28,
-                  textDecoration: 'none',
-                  color: course.accent === '#1A1A1A' ? '#FAFAF0' : '#1A1A1A',
-                  display: 'block',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  boxShadow: course.accent === '#1A1A1A' ? '6px 6px 0 #FFD84D' : '6px 6px 0 #1A1A1A',
-                }}
-              >
-                <div style={{
-                  width: 56, height: 56, borderRadius: 14,
-                  background: course.accent === '#1A1A1A' ? '#FFD84D' : '#1A1A1A',
-                  color: course.accent === '#1A1A1A' ? '#1A1A1A' : '#FFD84D',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  marginBottom: 20,
-                }}>
-                  <course.icon size={28} strokeWidth={2.5} />
-                </div>
-                <h3 style={{
-                  fontFamily: "'Fraunces', serif",
-                  fontWeight: 700,
-                  fontSize: 24,
-                  margin: '0 0 12px',
-                  letterSpacing: '-0.01em',
-                  lineHeight: 1.15,
-                }}>
-                  {course.title}
-                </h3>
-                <p style={{
-                  fontSize: 14.5,
-                  lineHeight: 1.55,
-                  margin: '0 0 24px',
-                  opacity: 0.85,
-                }}>
-                  {course.desc}
-                </p>
-                <div style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                  fontWeight: 700, fontSize: 14,
-                  borderBottom: `2px solid ${course.accent === '#1A1A1A' ? '#FFD84D' : '#1A1A1A'}`,
-                  paddingBottom: 2,
-                }}>
-                  Відкрити курс <ExternalLink size={14} strokeWidth={2.5} />
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
+  /* ===== CARD BODY ===== */
+  .card-body{margin-top:18px}
+  .block{border-radius:var(--r-md);padding:15px 17px;margin-top:12px;border:1.5px solid var(--line);background:var(--bg)}
+  .block:first-child{margin-top:0}
+  .block h4{
+    font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--brown-400);
+    display:flex;align-items:center;gap:8px;margin-bottom:10px;
+  }
+  .block h4::before{content:'';width:14px;height:2px;background:var(--brown-300);border-radius:2px}
+  .block p{font-size:14px;font-weight:500;color:var(--brown-700)}
+  .block ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .block li{font-size:14px;font-weight:500;padding-left:22px;position:relative;color:var(--brown-700)}
+  .block li::before{content:'';position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--yellow)}
+  .block.result{background:var(--teal-050);border-color:rgba(61,180,191,.35)}
+  .block.result h4{color:var(--teal-deep)}
+  .block.result h4::before{background:var(--teal)}
+  .block.result li::before{background:var(--teal)}
+  .block.warn{background:var(--yellow-050);border-color:rgba(232,190,0,.5)}
+  .block.warn h4{color:#8A6D00}
+  .block.warn h4::before{background:var(--yellow-line)}
+  .kv{display:flex;gap:10px;font-size:14px;font-weight:500;margin-bottom:8px;color:var(--brown-700)}
+  .kv:last-child{margin-bottom:0}
+  .kv b{min-width:72px;font-weight:800;color:var(--brown)}
 
-      {/* COMPLETION / RESET */}
-      <section style={{ padding: '80px 20px', maxWidth: 1100, margin: '0 auto', textAlign: 'center' }}>
-        {allDone ? (
-          <div style={{ animation: 'pop-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)' }}>
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 120, height: 120,
-              borderRadius: '50%',
-              background: '#FFD84D',
-              border: '4px solid #1A1A1A',
-              boxShadow: '8px 8px 0 #1A1A1A',
-              marginBottom: 32,
-            }}>
-              <PartyPopper size={56} strokeWidth={2.5} />
-            </div>
-            <h2 style={{
-              fontFamily: "'Fraunces', serif",
-              fontSize: 'clamp(36px, 6vw, 64px)',
-              fontWeight: 900,
-              letterSpacing: '-0.03em',
-              margin: '0 0 16px',
-            }}>
-              Стажування завершено! 🎉
-            </h2>
-            <p style={{ fontSize: 18, color: '#555', maxWidth: 500, margin: '0 auto 32px' }}>
-              Усі 10 кроків позаду. Ласкаво просимо в команду KEVIN — час показати, на що ти здатний(на) у роботі з реальними клієнтами.
-            </p>
-            <button
-              onClick={reset}
-              className="link-btn"
-              style={{
-                background: 'white', border: '2.5px solid #1A1A1A',
-                padding: '14px 28px', borderRadius: 12,
-                fontWeight: 700, fontSize: 14, cursor: 'pointer',
-                fontFamily: 'inherit',
-                boxShadow: '4px 4px 0 #888',
-              }}
-            >
-              Скинути прогрес
-            </button>
-          </div>
-        ) : (
-          <div>
-            <div style={{
-              fontFamily: "'Fraunces', serif",
-              fontStyle: 'italic',
-              fontSize: 'clamp(20px, 3vw, 28px)',
-              color: '#555',
-              marginBottom: 24,
-              maxWidth: 600,
-              margin: '0 auto 24px',
-            }}>
-              «Кожен експерт колись був новачком. Ти на правильному шляху.»
-            </div>
-            {completedCount > 0 && (
-              <button
-                onClick={reset}
-                className="link-btn"
-                style={{
-                  background: 'transparent', border: '1.5px solid #888',
-                  padding: '10px 20px', borderRadius: 100, color: '#666',
-                  fontWeight: 600, fontSize: 13, cursor: 'pointer',
-                  fontFamily: 'inherit',
-                }}
-              >
-                Скинути прогрес
-              </button>
-            )}
-          </div>
-        )}
-      </section>
+  .link-row{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+  .linkbtn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--brown-700);color:#fff;min-height:46px;
+    padding:11px 18px;border-radius:var(--r-pill);font-size:12.5px;font-weight:800;
+    transition:.22s var(--ease-out);text-align:center;max-width:100%;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .linkbtn svg{flex:0 0 auto}
+  .linkbtn:hover{background:var(--teal-deep);transform:translateY(-2px);box-shadow:0 10px 22px rgba(42,139,148,.32)}
+  .linkbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:.25s}
+  .linkbtn:hover svg{transform:translate(2px,-2px)}
 
-      {/* FOOTER */}
-      <footer style={{
-        borderTop: '2px solid #1A1A1A',
-        padding: '24px 20px',
-        textAlign: 'center',
-        fontSize: 13,
-        color: '#666',
-      }}>
-        KEVIN · План стажування Pre-Sale менеджера · 2026
-      </footer>
+  .note{font-size:13px;font-weight:600;color:var(--brown-500);margin-top:14px;padding:2px 0 2px 14px;border-left:3px solid var(--yellow);line-height:1.55}
+
+  /* На широких екранах вміст картки розкладається в кілька колонок,
+     щоб не було довжелезних рядків і порожнечі по краях */
+  @media (min-width:1100px){
+    .card{padding:26px 28px 24px}
+    .card-body{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));
+      gap:14px;align-items:start;
+    }
+    .card-body > .block{margin-top:0}
+    .card-body > .link-row,
+    .card-body > .note{grid-column:1/-1;margin-top:2px}
+    /* якщо в картці лише один змістовий блок — він займає всю ширину,
+       а не одну вузьку колонку поруч із кнопкою */
+    .card-body:not(:has(.block ~ .block)) > .block{grid-column:1/-1}
+  }
+  @media (min-width:1024px){
+    .roadmap{padding:28px 30px}
+    .roadmap-h{margin-bottom:22px}
+    .roadmap-steps{gap:10px}
+    .rstep{padding:10px 6px;gap:10px}
+    .rstep-dot{width:40px;height:40px;font-size:13.5px}
+    .rstep-lbl{font-size:11.5px}
+  }
+  @media (min-width:1400px){
+    .card-body{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+  }
+
+  /* ===== FORK ===== */
+  .rule{
+    background:linear-gradient(135deg,var(--yellow-100),#fff);border:1.5px solid rgba(232,190,0,.55);
+    border-radius:var(--r-lg);padding:24px;margin-bottom:16px;box-shadow:var(--shadow-md);
+  }
+  .rule h3{font-size:15.5px;font-weight:900;letter-spacing:-.01em;margin-bottom:14px;display:flex;align-items:center;gap:10px;color:var(--brown-700)}
+  .fork{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fork-item{background:var(--bg-elev);border:1.5px solid var(--line);border-radius:var(--r-md);padding:16px 17px;transition:.22s}
+  .fork-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+  .fork-item .lbl{
+    display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:.1em;
+    text-transform:uppercase;margin-bottom:8px;
+  }
+  .fork-item .lbl::before{content:'';width:9px;height:9px;border-radius:50%}
+  .fork-item.ok .lbl{color:var(--teal-deep)}
+  .fork-item.ok .lbl::before{background:var(--teal)}
+  .fork-item.no .lbl{color:#A93B3B}
+  .fork-item.no .lbl::before{background:#A93B3B}
+  .fork-item p{font-size:13.5px;font-weight:500;color:var(--brown-700);line-height:1.5}
+
+  /* ===== NEXT ===== */
+  .next{padding-top:56px;padding-bottom:10px}
+  .sec-title{font-size:clamp(24px,3.6vw,32px);font-weight:900;letter-spacing:-.03em;margin-top:16px;color:var(--brown-700);line-height:1.1}
+  .next-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:24px}
+  .next-card{
+    background:var(--bg-elev);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:24px;
+    box-shadow:var(--shadow-md);transition:.28s var(--ease-out);position:relative;overflow:hidden;
+  }
+  .next-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:rgba(255,211,0,.5)}
+  .next-card.gift{background:linear-gradient(140deg,var(--yellow-100),var(--bg-elev) 72%);border-color:rgba(232,190,0,.55)}
+  .next-card.gift::before{
+    content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;
+    background:radial-gradient(circle,rgba(255,211,0,.35),transparent 70%);border-radius:50%;
+  }
+  .next-card h3{font-size:17px;font-weight:900;letter-spacing:-.02em;margin:14px 0 8px;color:var(--brown-700)}
+  .next-card p{font-size:14px;font-weight:500;color:var(--brown-500);line-height:1.55}
+  .next-card .badge{
+    display:inline-block;margin-top:14px;background:var(--brown-700);color:var(--yellow);
+    font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:7px 14px;border-radius:var(--r-pill);
+  }
+
+  /* ===== RES ===== */
+  .res{padding-top:48px;padding-bottom:10px}
+  .res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:22px}
+  .res-card{
+    background:var(--bg-elev);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:22px;
+    transition:.28s var(--ease-out);box-shadow:var(--shadow-md);display:block;position:relative;
+  }
+  .res-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--yellow)}
+  .res-card .ico{margin-bottom:14px}
+  .res-card h3{font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--brown-700)}
+  .res-card p{font-size:13.5px;color:var(--brown-500);font-weight:500;margin-top:8px;line-height:1.55}
+  .res-card .cta{margin-top:14px;font-size:12.5px;font-weight:800;color:var(--teal-deep);display:inline-flex;align-items:center;gap:6px;transition:.25s}
+  .res-card:hover .cta{gap:10px}
+
+  /* ===== CELEBRATE ===== */
+  .celebrate{
+    position:fixed;inset:0;z-index:90;display:none;
+    padding:22px 18px;
+    background:rgba(86,67,59,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  }
+  .celebrate.on{display:block}
+  @supports(padding:max(0px)){
+    .celebrate{
+      padding-top:max(22px, env(safe-area-inset-top, 0px));
+      padding-bottom:max(22px, env(safe-area-inset-bottom, 0px));
+      padding-left:max(18px, env(safe-area-inset-left, 0px));
+      padding-right:max(18px, env(safe-area-inset-right, 0px));
+    }
+  }
+  .celebrate-scroll{
+    min-height:100%;display:flex;align-items:center;justify-content:center;
+  }
+  .celebrate-card{
+    position:relative;text-align:center;max-width:540px;width:100%;border-radius:var(--r-xl);
+    background:linear-gradient(160deg,#FFFBE8,#fff 62%);border:2px solid var(--yellow);
+    padding:44px 32px 34px;box-shadow:0 30px 80px rgba(86,67,59,.32);
+    animation:pop .45s cubic-bezier(.2,1.2,.4,1);
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.9) translateY(14px)}to{opacity:1;transform:none}}
+  .celebrate-emoji{font-size:62px;line-height:1}
+  .celebrate-card h2{font-size:clamp(24px,4.4vw,34px);font-weight:900;letter-spacing:-.03em;margin-top:14px;color:var(--brown-700)}
+  .celebrate-card p{font-size:15px;font-weight:500;color:var(--brown-500);margin:14px auto 0;max-width:440px;line-height:1.55}
+  .celebrate-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .btn-y{
+    background:var(--yellow);color:var(--brown-700);min-height:48px;
+    padding:13px 24px;border-radius:var(--r-pill);font-size:13px;font-weight:800;
+    box-shadow:0 8px 22px rgba(255,211,0,.45);transition:.2s var(--ease-out);
+  }
+  .btn-y:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,211,0,.55)}
+  .reset{
+    background:var(--bg-elev);border:1.5px solid var(--line);color:var(--brown);min-height:48px;
+    padding:13px 22px;border-radius:var(--r-pill);font-size:13px;font-weight:800;transition:.2s;
+  }
+  .reset:hover{border-color:var(--teal);color:var(--teal-deep)}
+
+  /* ===== CSS-конфеті: працює навіть без JavaScript ===== */
+  .confetti-css{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+  .confetti-css i{
+    position:absolute;top:-14vh;left:var(--x);width:9px;height:15px;
+    background:var(--c);border-radius:2px;opacity:0;
+    animation:fall var(--dur) var(--delay) cubic-bezier(.3,.55,.5,1) forwards;
+  }
+  .confetti-css i:nth-child(3n){width:7px;height:7px;border-radius:50%}
+  .confetti-css i:nth-child(4n){width:11px;height:5px;border-radius:1px}
+  @keyframes fall{
+    0%{opacity:0;transform:translate3d(0,0,0) rotate(0deg)}
+    6%{opacity:1}
+    85%{opacity:1}
+    100%{opacity:0;transform:translate3d(var(--dx),118vh,0) rotate(var(--rot))}
+  }
+
+  /* Вікно привітання відкривається саме, коли позначені всі 10 кроків */
+  html:not(.js) body:has(#chk1:checked):has(#chk2:checked):has(#chk3:checked):has(#chk4:checked):has(#chk5:checked):has(#chk6:checked):has(#chk7:checked):has(#chk8:checked):has(#chk9:checked):has(#chk10:checked):not(:has(#celebDismiss:checked)) .celebrate{display:block}
+  html:not(.js) #resetBtn{display:none}
+  #celebDismiss{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  label.btn-y{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+
+  footer{
+    margin-top:56px;padding:30px 24px 40px;text-align:center;font-size:12px;font-weight:600;
+    color:var(--brown-400);border-top:1px solid var(--line);
+  }
+  footer b{color:var(--brown-700);font-weight:800}
+
+  /* Контент видимий за замовчуванням; анімацію вмикає лише робочий JS */
+  .js .reveal{opacity:0;transform:translateY(18px)}
+  .js .reveal.in{opacity:1;transform:none;transition:opacity .55s var(--ease-out),transform .55s var(--ease-out)}
+
+  /* ===== Якщо JS недоступний (перегляд файлу локально) — ховаємо лише лічильники ===== */
+  html:not(.js) .progress-track,
+  html:not(.js) .counter,
+  html:not(.js) #rmSummary{display:none}
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width:900px){
+    .roadmap-steps{grid-template-columns:repeat(5,1fr);row-gap:14px}
+  }
+
+  /* --- ПЛАНШЕТ / МОБАЙЛ: шапка у два ряди, нічого не ховаємо --- */
+  @media (max-width:760px){
+    .navrow{
+      flex-wrap:wrap;row-gap:10px;column-gap:12px;padding:10px 18px;
+    }
+    .brand{flex:1 1 auto;min-width:0}
+    .brand-txt b{font-size:12px}
+    .brand-txt small{font-size:9.5px;letter-spacing:.07em}
+    .counter{flex:0 0 auto;margin-left:auto;padding:7px 13px 7px 9px;font-size:11.5px}
+
+    /* пілюлі навігації — окремий ряд на всю ширину, горизонтальний скрол */
+    .navpills{
+      order:3;flex:1 1 100%;width:100%;max-width:100%;margin-left:0;gap:7px;
+      padding:2px 0 4px;
+      scroll-snap-type:x proximity;
+      -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+      mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+    }
+    .navpill{
+      min-height:38px;padding:9px 15px;font-size:12px;scroll-snap-align:center;
+      display:inline-flex;align-items:center;
+    }
+
+    .wrap{padding-left:18px;padding-right:18px}
+    .hero{padding-top:40px;padding-bottom:32px;gap:28px}
+    .hero-logo{height:64px;margin-bottom:20px}
+    .hero-rings{top:24px;opacity:.3}
+    .hero-pre{font-size:14px;margin-top:22px}
+    .hero h1{margin-top:8px;max-width:100%}
+    .roadmap{padding:20px 16px}
+    .stage{padding-top:36px;padding-bottom:4px}
+    .glow{filter:blur(72px)}
+    .glow.g1{width:360px;height:360px;top:-120px;right:-90px}
+    .glow.g2{width:300px;height:300px;left:-140px}
+    .glow.g3{width:320px;height:320px;bottom:-140px;right:-110px}
+    .glow.g4{width:220px;height:220px}
+  }
+
+  @supports(padding:max(0px)){
+    @media (max-width:760px){
+      .wrap,.navrow{
+        padding-left:max(18px, env(safe-area-inset-left, 0px));
+        padding-right:max(18px, env(safe-area-inset-right, 0px));
+      }
+    }
+  }
+
+  /* --- МОБАЙЛ --- */
+  @media (max-width:560px){
+    .rail{padding-left:30px}
+    .rail::before{left:8px}
+    .node{margin-bottom:14px}
+    .node::before{left:-27px;top:24px;width:12px;height:12px}
+
+    .card{padding:16px 14px 16px;border-radius:var(--r-md)}
+    .card:hover{transform:none}
+    .card-head{gap:10px;align-items:flex-start}
+    .ico{width:38px;height:38px;border-radius:11px}
+    .ico svg{width:18px;height:18px}
+    .card:hover .ico{transform:none}
+
+    .card-kicker{font-size:10px;letter-spacing:.1em}
+    .card-kicker::after{max-width:32px}
+    .card-title{font-size:16px;line-height:1.3;margin-top:5px}
+    .tags{gap:5px;margin-top:9px}
+    .tag{font-size:10.5px;padding:5px 10px;line-height:1.3}
+
+    /* чекбокс: повноцінна ціль дотику + підпис лишається видимим */
+    .check-wrap{gap:4px;width:52px}
+    .check{width:44px;height:44px;border-width:2.5px}
+    .check:hover{transform:none}
+    .check-label{display:block;font-size:8.5px;max-width:52px;letter-spacing:.04em;line-height:1.1}
+
+    .card-body{margin-top:15px}
+    .block{padding:13px 14px;margin-top:10px}
+    .block h4{font-size:10.5px;margin-bottom:9px}
+    .block p,.block li{font-size:13.5px}
+    .block li{padding-left:19px}
+    .block li::before{left:1px;top:7px;width:6px;height:6px}
+
+    /* пари «ключ — значення» стають у стовпчик, текст не стискається */
+    .kv{flex-direction:column;gap:2px;margin-bottom:11px;font-size:13.5px}
+    .kv b{min-width:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--brown-400)}
+
+    .link-row{gap:8px;margin-top:12px}
+    .linkbtn{width:100%;font-size:12.5px;padding:12px 16px}
+    .linkbtn:hover{transform:none}
+    .note{font-size:12.5px;margin-top:12px}
+
+    .rule{padding:18px 16px;border-radius:var(--r-md)}
+    .rule h3{font-size:14.5px;margin-bottom:12px}
+    .fork{grid-template-columns:1fr;gap:10px}
+    .fork-item{padding:14px 15px}
+    .fork-item:hover{transform:none}
+    .fork-item p{font-size:13px}
+
+    .brand-logo{width:36px;height:23px}
+    .hero{padding-top:32px;padding-bottom:26px;gap:24px}
+    .hero-top{gap:16px}
+    .hero-main{gap:18px}
+    .hero-aside{gap:16px}
+    .hero-logo{height:54px;margin-bottom:16px}
+    .hero h1{letter-spacing:-.035em;font-size:clamp(30px,8.6vw,40px)}
+    .eyebrow{padding:8px 15px;font-size:10px;letter-spacing:.12em;line-height:1.3;text-align:center}
+    .hero-pre{font-size:13.5px;margin-top:20px}
+    .hero-tag{padding:10px 16px;font-size:11.5px;gap:8px;margin-top:24px;row-gap:4px}
+    .hero .lead{font-size:14.5px;margin-top:22px}
+
+    .roadmap{padding:18px 14px}
+    .roadmap-h{margin-bottom:14px;gap:8px}
+    .roadmap-h h3{font-size:13px}
+    .roadmap-h small{font-size:10.5px}
+    .roadmap-steps{grid-template-columns:repeat(4,1fr);gap:4px;row-gap:12px}
+    .rstep{padding:6px 2px;gap:6px}
+    .rstep-lbl{font-size:9.5px;letter-spacing:-.01em}
+
+    .stage-head{gap:10px}
+    .stage-badge{padding:10px 15px;font-size:13px}
+    .stage-date{padding:8px 13px;font-size:11.5px;line-height:1.35}
+    .stage-sub{font-size:13.5px;margin-top:12px}
+
+    .sec-title{font-size:clamp(21px,6.4vw,27px)}
+    .next{padding-top:42px;padding-bottom:6px}
+    .next-grid,.res-grid{grid-template-columns:1fr;gap:12px}
+    .next-card,.res-card{padding:18px 16px;border-radius:var(--r-md)}
+    /* іконка стає в один рядок із заголовком — компактніше й рівніше */
+    .next-card,.res-card{
+      display:grid;grid-template-columns:auto minmax(0,1fr);
+      column-gap:12px;row-gap:7px;align-items:center;
+    }
+    .next-card > .ico,.res-card > .ico{margin-bottom:0}
+    .next-card > h3,.res-card > h3{margin:0;align-self:center}
+    .next-card > p,.res-card > p,
+    .res-card > .cta,.next-card > .badge{grid-column:1/-1;margin-top:0}
+    .next-card > .badge{justify-self:start}
+    .next-card:hover,.res-card:hover{transform:none}
+    .next-card h3{font-size:15.5px}
+    .next-card p,.res-card p{font-size:13.5px}
+    .res{padding-top:38px;padding-bottom:6px}
+    .res-card h3{font-size:15px}
+    .res-card .cta{min-height:32px}
+
+    .celebrate-card{padding:32px 20px 26px;border-radius:var(--r-lg)}
+    .celebrate-emoji{font-size:52px}
+    .celebrate-card h2{font-size:clamp(21px,6.2vw,27px)}
+    .celebrate-card p{font-size:14px}
+    .celebrate-actions{margin-top:22px;gap:8px}
+    .btn-y,.reset{width:100%;justify-content:center}
+
+    footer{margin-top:44px;padding:26px 18px 34px;font-size:11.5px}
+  }
+
+  /* --- ВУЗЬКІ ЕКРАНИ (iPhone SE тощо) --- */
+  @media (max-width:400px){
+    .roadmap-steps{grid-template-columns:repeat(4,1fr);gap:2px;row-gap:12px}
+    .rstep-dot{width:30px;height:30px;font-size:11px}
+    .rstep-lbl{font-size:9px}
+    .card{padding:15px 12px}
+    .card-head{gap:9px}
+    .card-title{font-size:15.5px}
+    .check-wrap{width:48px}
+    .check{width:42px;height:42px}
+    .check-label{font-size:8px;max-width:48px;letter-spacing:0}
+    .brand-txt b{font-size:11.5px}
+    .brand-txt small{font-size:9px}
+    .counter{padding:6px 11px 6px 8px;font-size:11px;gap:8px}
+    .hero-tag{padding:11px 16px;justify-content:flex-start;row-gap:2px}
+    .stage-head{flex-direction:column;align-items:flex-start}
+  }
+
+  /* --- Ландшафт з малою висотою --- */
+  @media (max-height:520px) and (orientation:landscape){
+    .hero{padding-top:28px;padding-bottom:20px}
+    .hero-logo{height:44px;margin-bottom:12px}
+    .celebrate-card{padding:24px 22px 20px}
+    .celebrate-emoji{font-size:40px}
+  }
+
+  /* --- Пристрої без hover: прибираємо hover-ефекти, лишаємо active --- */
+  @media (hover:none){
+    .card:hover,.next-card:hover,.res-card:hover,.fork-item:hover,
+    .navpill:hover,.linkbtn:hover,.check:hover{transform:none;box-shadow:none}
+    .card:hover{box-shadow:var(--shadow-md)}
+    .next-card:hover,.res-card:hover{box-shadow:var(--shadow-md)}
+    .linkbtn:hover{background:var(--brown-700)}
+    .card:not(.done) .check:hover{border-color:var(--line)}
+    .card:not(.done) .check:hover svg{stroke:rgba(86,67,59,.28)}
+    .card.done .check{box-shadow:0 8px 20px rgba(61,180,191,.4);background:var(--teal);border-color:var(--teal)}
+    .card.done .check svg{stroke:#fff}
+    .check:active{transform:scale(.92)}
+    .linkbtn:active,.btn-y:active,.reset:active,.navpill:active{transform:scale(.97)}
+    .rstep:hover{background:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .confetti-css{display:none}
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .reveal{opacity:1;transform:none}
+    .progress-bar::after{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-dots"></div>
+<div class="bg-fx" aria-hidden="true">
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="glow g3"></div>
+  <div class="glow g4"></div>
+</div>
+
+<!-- ===== LOGO (inline SVG, symbol) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="kevin-logo" viewBox="0 0 561 350">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M286.123 54.5387C281.131 50.4673 267.982 49.1438 259.781 54.5387L287.116 20.5001H296.798L286.066 54.5387H286.123Z" fill="#E4B472"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M287.168 20.5008L303.425 0L296.85 20.5008H287.168Z" fill="#453636"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M319.611 20.5008L303.354 0L309.914 20.5008H319.611Z" fill="#9B827C"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M309.915 20.5008L303.354 0L296.852 20.5008H309.915Z" fill="#5A4A4A"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M320.702 54.5819L309.913 20.5001H296.85L286.103 54.6682C297.54 48.3957 309.208 48.5683 320.702 54.6682V54.5819Z" fill="#F4D592"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M320.66 54.5387C326.544 49.6185 339.363 48.7841 346.887 54.5387L319.552 20.5001H309.856L320.603 54.5387H320.66Z" fill="#FDFAD7"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M286.134 191.748H259.519L259.778 54.5431C268.573 48.3185 277.349 48.3185 286.106 54.5431V191.748H286.134Z" fill="#DE8E2B"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M320.564 192.107L286.122 191.748V54.5431C297.574 48.3185 309.054 48.3185 320.564 54.5431V192.107Z" fill="#F0BD40"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M346.915 191.748H320.3L320.559 54.5431C329.354 48.3185 338.13 48.3185 346.886 54.5431V191.748H346.915Z" fill="#F2D065"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M259.543 180.021L238.467 203.24C235.906 203.298 234.741 201.859 234.971 198.924C234.971 160.685 231.935 147.406 259.788 116.202L259.543 180.064V180.021Z" fill="#5A4A4A"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M259.798 116.159L253.094 124.071L252.849 187.401L259.553 179.762L259.798 116.159Z" fill="#453636"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M303.008 82.5349C305.529 82.5349 307.993 83.2824 310.089 84.683C312.186 86.0836 313.819 88.0744 314.784 90.4035C315.749 92.7326 316.001 95.2955 315.509 97.7681C315.018 100.241 313.804 102.512 312.021 104.294C310.238 106.077 307.967 107.291 305.495 107.783C303.022 108.275 300.459 108.022 298.13 107.058C295.801 106.093 293.81 104.459 292.409 102.363C291.009 100.267 290.261 97.8024 290.261 95.2813C290.261 91.9008 291.604 88.6586 293.995 86.2682C296.385 83.8778 299.627 82.5349 303.008 82.5349ZM303.008 70.1912C307.97 70.1912 312.821 71.6627 316.947 74.4196C321.073 77.1766 324.289 81.0951 326.188 85.6798C328.087 90.2644 328.584 95.3092 327.616 100.176C326.648 105.043 324.258 109.514 320.749 113.023C317.24 116.532 312.77 118.921 307.903 119.889C303.036 120.858 297.991 120.361 293.406 118.462C288.822 116.563 284.903 113.347 282.146 109.221C279.389 105.095 277.918 100.244 277.918 95.2813C277.916 91.9859 278.563 88.7225 279.824 85.6775C281.084 82.6326 282.932 79.8659 285.262 77.5357C287.592 75.2055 290.359 73.3574 293.404 72.0972C296.449 70.837 299.712 70.1893 303.008 70.1912Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M259.689 191.928H346.973V201.02C346.961 204.262 345.667 207.368 343.373 209.659C341.079 211.951 337.972 213.241 334.73 213.248H271.903C268.661 213.241 265.554 211.951 263.26 209.659C260.966 207.368 259.672 204.262 259.661 201.02V191.928H259.689Z" fill="#3DB4BF"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M303.008 81.1552C305.806 81.1552 308.541 81.9849 310.867 83.5395C313.193 85.0941 315.005 87.3036 316.075 89.8886C317.145 92.4735 317.424 95.3177 316.878 98.0614C316.331 100.805 314.982 103.325 313.003 105.302C311.024 107.279 308.503 108.625 305.758 109.169C303.014 109.713 300.17 109.431 297.586 108.358C295.003 107.286 292.795 105.471 291.243 103.144C289.69 100.816 288.863 98.0804 288.866 95.2827C288.87 91.5345 290.362 87.9412 293.013 85.2921C295.665 82.6431 299.26 81.1551 303.008 81.1552ZM303.008 83.5433C305.334 83.5433 307.607 84.233 309.54 85.5252C311.473 86.8174 312.98 88.6539 313.869 90.8025C314.758 92.951 314.99 95.3151 314.535 97.5955C314.081 99.8759 312.96 101.97 311.314 103.613C309.669 105.257 307.574 106.375 305.293 106.827C303.012 107.279 300.648 107.044 298.5 106.152C296.353 105.26 294.518 103.752 293.228 101.817C291.939 99.8819 291.252 97.608 291.255 95.2827C291.255 93.7399 291.559 92.2122 292.15 90.7869C292.74 89.3617 293.606 88.0669 294.698 86.9766C295.79 85.8863 297.085 85.0219 298.511 84.4328C299.937 83.8437 301.465 83.5414 303.008 83.5433Z" fill="#D1D3D5"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M303.008 83.5434C305.333 83.5434 307.606 84.2331 309.54 85.5253C311.473 86.8174 312.979 88.654 313.869 90.8025C314.758 92.9511 314.99 95.3152 314.535 97.5956C314.08 99.876 312.959 101.97 311.314 103.614C309.669 105.257 307.573 106.375 305.292 106.827C303.011 107.279 300.648 107.044 298.5 106.152C296.353 105.26 294.518 103.752 293.228 101.817C291.938 99.882 291.251 97.6081 291.254 95.2828C291.254 93.74 291.558 92.2123 292.149 90.787C292.74 89.3618 293.606 88.067 294.698 86.9767C295.789 85.8864 297.085 85.022 298.511 84.4329C299.937 83.8437 301.465 83.5415 303.008 83.5434Z" fill="#76CFE5"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M301.131 88.6394C308.396 84.8557 315.747 95.286 308.511 101.415C309.691 95.238 307.231 90.9796 301.131 88.6394Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M346.948 180.367L368.038 203.587C370.58 203.587 371.745 202.148 371.534 199.271C371.534 161.046 374.57 147.752 346.703 116.562L346.948 180.424V180.367Z" fill="#5A4A4A"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M346.789 116.82L353.493 124.733L353.738 188.063L347.034 180.423L346.789 116.82Z" fill="#453636"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M309.053 136.47L307.024 199.454C306.449 217.438 299.831 218.272 299.256 199.454L297.241 136.671C296.752 121.22 309.513 122.285 309.053 136.413V136.47Z" fill="#5A4A4A"/>
+    <path d="M0 237.708H30.7009V282.651L68.8397 237.708H105.238L63.3009 285.342L106.662 348.484H69.7892L41.9368 307.339L30.7009 319.841V348.484H0V237.708Z" fill="#5A4A4A"/>
+    <path d="M131.351 237.708H220.447V263.819H161.735V280.594H214.908V304.807H161.735V322.387H221.238V348.484H131.351V237.708Z" fill="#5A4A4A"/>
+    <path d="M243.869 237.708H278.21L303.372 307.828L328.534 237.708H362.242L317.298 349.275H288.813L243.869 237.708Z" fill="#5A4A4A"/>
+    <path d="M389.457 348.484H420.316V237.708H389.457V348.484Z" fill="#5A4A4A"/>
+    <path d="M456.395 237.708H485.039L530.616 296.261V237.708H561V348.484H534.097L486.78 287.715V348.484H456.395V237.708Z" fill="#5A4A4A"/>
+    <path d="M284.999 237.968L304.334 282.149L322.317 237.853L284.999 237.968Z" fill="#EFBC3F"/>
+    <path d="M295.771 237.91L304.533 257.922L312.676 237.853L295.771 237.91Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M328.535 237.895L303.373 307.829L278.211 237.895" fill="#EB7C22"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M319.988 237.895L303.055 284.954L286.122 237.895" fill="#F0BD40"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M311.238 237.895L303.052 260.669L294.852 237.895" fill="white"/>
+  </symbol>
+</svg>
+
+<!-- ===== TOPBAR ===== -->
+<div class="topbar">
+  <div class="progress-track"><div class="progress-bar" id="pbar"></div></div>
+  <div class="navrow">
+    <a class="brand" href="#top">
+      <svg class="brand-logo" aria-label="KEVIN"><use href="#kevin-logo"/></svg>
+      <span class="brand-txt">
+        <b>План стажування</b>
+        <small>Pre-Sale менеджер</small>
+      </span>
+    </a>
+    <nav class="navpills" id="nav" aria-label="Навігація по днях">
+      <a class="navpill" href="#s1" data-target="s1">День 1</a>
+      <a class="navpill" href="#s2" data-target="s2">День 2</a>
+      <a class="navpill" href="#s3" data-target="s3">День 3</a>
+      <a class="navpill" href="#res" data-target="res">Курси</a>
+    </nav>
+    <div class="counter" aria-live="polite" aria-atomic="true">
+      <span class="counter-ring" aria-hidden="true"></span>
+      <span><span class="num" id="cnt">0 / 10</span></span>
     </div>
-  );
-}
+  </div>
+</div>
+
+<!-- ===== HERO ===== -->
+<header class="hero wrap" id="top">
+  <div class="hero-rings" aria-hidden="true"></div>
+  <div class="hero-top">
+    <svg class="hero-logo" viewBox="0 0 561 350" aria-label="KEVIN"><use href="#kevin-logo"/></svg>
+    <div class="eyebrow">Онбординг · KEVIN · 2026</div>
+  </div>
+
+  <div class="hero-main">
+    <div class="hero-title">
+      <p class="hero-pre">Ласкаво просимо на посаду</p>
+      <h1>Pre-Sale <span class="accent">менеджер</span></h1>
+    </div>
+    <div class="hero-aside">
+      <p class="lead">
+        Це твій персональний роудмап стажування на позицію Pre-Sale менеджера.
+        10 кроків · 3 дні — від першого мітингу до екзамену по CRM.
+        Прогрес зберігається автоматично, можеш повертатися сюди з будь-якого пристрою.
+      </p>
+      <div class="hero-tag">
+        <span>10 кроків</span>
+        <i></i>
+        <span>3 дні адаптації</span>
+        <i></i>
+        <span>2 курси на Kwiga</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-split" aria-hidden="true"></div>
+
+  <!-- ===== ROADMAP overview ===== -->
+  <div class="roadmap" role="region" aria-label="Огляд кроків">
+    <div class="roadmap-h">
+      <h3>Маршрут з 10 кроків</h3>
+      <small id="rmSummary">0 з 10 пройдено</small>
+    </div>
+    <div class="roadmap-steps" id="rmSteps">
+      <a class="rstep" href="#c1" data-jump="c1"><span class="rstep-dot">1</span><span class="rstep-lbl">Велком<br>мітинг</span></a>
+      <a class="rstep" href="#c2" data-jump="c2"><span class="rstep-dot">2</span><span class="rstep-lbl">Підпис<br>NDA</span></a>
+      <a class="rstep" href="#c3" data-jump="c3"><span class="rstep-dot">3</span><span class="rstep-lbl">Анкета</span></a>
+      <a class="rstep" href="#c4" data-jump="c4"><span class="rstep-dot">4</span><span class="rstep-lbl">Курс про<br>компанію</span></a>
+      <a class="rstep" href="#c5" data-jump="c5"><span class="rstep-dot">5</span><span class="rstep-lbl">Курс<br>День 1</span></a>
+      <a class="rstep" href="#c6" data-jump="c6"><span class="rstep-dot">6</span><span class="rstep-lbl">Скрипт<br>керівнику</span></a>
+      <a class="rstep" href="#c7" data-jump="c7"><span class="rstep-dot">7</span><span class="rstep-lbl">Курс<br>День 2</span></a>
+      <a class="rstep" href="#c8" data-jump="c8"><span class="rstep-dot">8</span><span class="rstep-lbl">QA-сесія</span></a>
+      <a class="rstep" href="#c9" data-jump="c9"><span class="rstep-dot">9</span><span class="rstep-lbl">Курс<br>День 3</span></a>
+      <a class="rstep" href="#c10" data-jump="c10"><span class="rstep-dot">10</span><span class="rstep-lbl">Екзамен<br>CRM</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== STAGE 1 ===== -->
+<section class="stage wrap" id="s1">
+  <div class="stage-head">
+    <div class="stage-badge"><span class="n">1</span>День 1 · Старт</div>
+    <span class="stage-date">Знайомство і скрипт</span>
+  </div>
+  <p class="stage-sub">Вступ у компанію, перший курс і скрипт.</p>
+
+  <div class="rail">
+
+    <div class="node reveal">
+      <article class="card" id="c1">
+        <div class="card-head">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></span>
+          <span class="head-txt">
+            <span class="card-kicker">Крок 01</span>
+            <span class="card-title">Велком мітинг</span>
+            <span class="tags"><span class="tag y">Зустріч</span><span class="tag t">~15 хвилин · 10:30</span></span>
+          </span>
+          <span class="check-wrap">
+            <input class="check-input" type="checkbox" id="chk1" aria-label="Позначити крок 1 пройденим" />
+            <label class="check" for="chk1"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></label>
+            <label class="check-label" for="chk1">Пройдено</label>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="block">
+            <h4>Опис</h4>
+            <p>Знайомство з командою KEVIN, пояснення плану стажування і вступне слово. Перші враження і знайомство з тими, з ким ти будеш працювати щодня.</p>
+          </div>
+          <div class="block warn">
+            <h4>Важливо</h4>
+            <p>Зустріч проводить HRG / HRD.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="node reveal">
+      <article class="card" id="c2">
+        <div class="card-head">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+          <span class="head-txt">
+            <span class="card-kicker">Крок 02</span>
+            <span class="card-title">Підпис NDA</span>
+            <span class="tags"><span class="tag t">Документи</span><span class="tag">~30 хвилин</span></span>
+          </span>
+          <span class="check-wrap">
+            <input class="check-input" type="checkbox" id="chk2" aria-label="Позначити крок 2 пройденим" />
+            <label class="check" for="chk2"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></label>
+            <label class="check-label" for="chk2">Пройдено</label>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="block">
+            <h4>Опис</h4>
+            <p>Стандартна процедура — договір про нерозголошення комерційної інформації.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="node teal reveal">
+      <article class="card" id="c3">
+        <div class="card-head">
+          <span class="ico teal"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+          <span class="head-txt">
+            <span class="card-kicker">Крок 03</span>
+            <span class="card-title">Заповнення анкети співробітника</span>
+            <span class="tags"><span class="tag t">Google-форма</span><span class="tag">~10 хвилин</span></span>
+          </span>
+          <span class="check-wrap">
+            <input class="check-input" type="checkbox" id="chk3" aria-label="Позначити крок 3 пройденим" />
+            <label class="check" for="chk3"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></label>
+            <label class="check-label" for="chk3">Пройдено</label>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="block">
+            <h4>Опис</h4>
+            <p>Коротка форма з персональними даними для HR-обліку.</p>
+          </div>
+          <div class="link-row">
+            <a class="linkbtn" href="https://docs.google.com/forms/d/e/1FAIpQLSfzY86bA8ZYlU2tPurjt4hh0w59q_9_sVVMZTsubiYv8RzaKQ/viewform" target="_blank" rel="noopener">
+              Відкрити форму
+              <svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="node reveal">
+      <article class="card" id="c4">
+        <div class="card-head">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+          <span class="head-txt">
+            <span class="card-kicker">Крок 04</span>
+            <span class="card-title">Курс «Про компанію KEVIN»</span>
+            <span class="tags"><span class="tag y">Самостійне опрацювання</span><span class="tag">Kwiga</span></span>
+          </span>
+          <span class="check-wrap">
+            <input class="check-input" type="checkbox" id="chk4" aria-label="Позначити крок 4 пройденим" />
+            <label class="check" for="chk4"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></label>
+            <label class="check-label" for="chk4">Пройдено</label>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="block">
+            <h4>Опис</h4>
+            <p>Цінності, історія, продукт, як влаштована команда. Це фундамент — без розуміння компанії важко стати її частиною.</p>
+          </div>
+          <div class="link-row">
+            <a class="linkbtn" href="https://kevin-2024.kwiga.com/courses/kurs-pro-kompaniiu-kevin" target="_blank" rel="noopener">
+              Перейти до курсу
+              <svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="node reveal">
+      <article class="card" id="c5">
+        <div class="card-head">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>
+          <span class="head-txt">
+            <span class="card-kicker">Крок 05</span>
+            <span class="card-title">Курс «Менеджер Pre-Sale» — День 1</span>
+            <span class="tags"><span class="tag y">Самостійне опрацювання</span><span class="tag">Kwiga</span></span>
+          </span>
+          <span class="check-wrap">
+            <input class="check-input" type="checkbox" id="chk5" aria-label="Позначити крок 5 пройденим" />
+            <label class="check" for="chk5"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></label>
+            <label class="check-label" for="chk5">Пройдено</label>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="block">
+            <h4>Опис</h4>
+            <p>Перша частина профільного курсу твоєї ролі — вступ у роботу pre-sale менеджера, продукт, перші техніки продажу та робота зі скриптом.</p>
+          </div>
+          <div class="link-row">
+            <a class="linkbtn" href="https://kevin-2024.kwiga.com/courses/menedzher-z-prodazhu-pre-saleonbording-rwl" target="_blank" rel="noopener">
+              Перейти до курсу
+              <svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="node teal reveal">
+      <article class="card" id="c6">
+        <div class="card-head">
+          <span class="ico teal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+          <span class="head-txt">
+            <span class="card-kicker">Крок 06</span>
+            <span class="card-title">Здача скрипта керівнику</span>
+            <span class="tags"><span class="tag t">до 19:00 · 30 хв</span><span class="tag req">Перевірка</span></span>
+          </span>
+          <span class="check-wrap">
+            <input class="check-input" type="checkbox" id="chk6" aria-label="Позначити крок 6 пройденим" />
+            <label class="check" for="chk6"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></label>
+            <label class="check-label" for="chk6">Пройдено</label>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="block">
+            <h4>Опис</h4>
+            <p>Перша перевірка перед стартом — здай скрипт керівнику. Перед цим обов'язково опрацюй усі обробки заперечень з курсу. Керівник дасть зворотний зв'язок і допоможе доопрацювати слабкі місця.</p>
+          </div>
+          <div class="block warn">
+            <h4>Важливо</h4>
+            <p>Звертай увагу на обробки заперечень — це найважче і найцінніше.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== STAGE 2 ===== -->
+<section class="stage wrap" id="s2">
+  <div class="stage-head">
+    <div class="stage-badge"><span class="n">2</span>День 2 · Занурення</div>
+    <span class="stage-date">CRM та QA-сесія</span>
+  </div>
+  <p class="stage-sub">Робота з CRM і відповіді на питання.</p>
+
+  <div class="rail">
+
+    <div class="node reveal">
+      <article class="card" id="c7">
+        <div class="card-head">
+          <span class="ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></span>
+          <span class="head-txt">
+            <span class="card-kicker">Крок 07</span>
+            <span class="card-title">Курс «Менеджер Pre-Sale» — День 2</span>
+            <span class="tags"><span class="tag y">Самостійне опрацювання</span><span class="tag">CRM</span></span>
+          </span>
+          <span class="check-wrap">
+            <input class="check-input" type="checkbox" id="chk7" aria-label="Позначити крок 7 пройденим" />
+            <label class="check" for="chk7"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></label>
+            <label class="check-label" for="chk7">Пройдено</label>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="block">
+            <h4>Опис</h4>
+            <p>Друга частина профільного курсу — детальне знайомство з CRM-системою (наш основний робочий інструмент для ведення клієнтів). Поглиблення технік продажу і робота зі складнішими запереченнями.</p>
+          </div>
+          <div class="link-row">
+            <a class="linkbtn" href="https://kevin-2024.kwiga.com/courses/menedzher-z-prodazhu-pre-saleonbording-rwl" target="_blank" rel="noopener">
+              Перейти до курсу
+              <svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="node teal reveal">
+      <article class="card" id="c8">
+        <div class="card-head">
+          <span class="ico teal"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+          <span class="head-txt">
+            <span class="card-kicker">Крок 08</span>
+            <span class="card-title">QA-сесія з керівником</span>
+            <span class="tags"><span class="tag t">~30 хвилин</span><span class="tag req">Жива зустріч</span></span>
+          </span>
+          <span class="check-wrap">
+            <input class="check-input" type="checkbox" id="chk8" aria-label="Позначити крок 8 пройденим" />
+            <label class="check" for="chk8"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></label>
+            <label class="check-label" for="chk8">Пройдено</label>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="block">
+            <h4>Опис</h4>
+            <p>Жива сесія Q&amp;A — твій час задати всі питання, що накопичились після курсу і вивчення CRM. Підготуй список — це найкорисніша година твого онбордингу.</p>
+          </div>
+          <div class="block warn">
+            <h4>Важливо</h4>
+            <p>Підготуй питання заздалегідь!</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== STAGE 3 ===== -->
+<section class="stage wrap" id="s3">
+  <div class="stage-head">
+    <div class="stage-badge"><span class="n">3</span>День 3 · Атестація</div>
+    <span class="stage-date">Екзамен по CRM</span>
+  </div>
+  <p class="stage-sub">Фінальна підготовка і здача екзамену.</p>
+
+  <div class="rail">
+
+    <div class="node reveal">
+      <article class="card" id="c9">
+        <div class="card-head">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span>
+          <span class="head-txt">
+            <span class="card-kicker">Крок 09</span>
+            <span class="card-title">Курс «Менеджер Pre-Sale» — День 3</span>
+            <span class="tags"><span class="tag y">Самостійне опрацювання</span><span class="tag">Підготовка до атестації</span></span>
+          </span>
+          <span class="check-wrap">
+            <input class="check-input" type="checkbox" id="chk9" aria-label="Позначити крок 9 пройденим" />
+            <label class="check" for="chk9"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></label>
+            <label class="check-label" for="chk9">Пройдено</label>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="block">
+            <h4>Опис</h4>
+            <p>Третя, фінальна частина курсу. Підготовка до атестації — повтори всі ключові механіки CRM, скрипту і обробок. Усе, що було на попередніх днях, тут зводиться разом.</p>
+          </div>
+          <div class="link-row">
+            <a class="linkbtn" href="https://kevin-2024.kwiga.com/courses/menedzher-z-prodazhu-pre-saleonbording-rwl" target="_blank" rel="noopener">
+              Перейти до курсу
+              <svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="node teal reveal">
+      <article class="card" id="c10">
+        <div class="card-head">
+          <span class="ico teal"><svg viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg></span>
+          <span class="head-txt">
+            <span class="card-kicker">Крок 10</span>
+            <span class="card-title">Здача екзамену по CRM</span>
+            <span class="tags"><span class="tag y">Підсумкова атестація</span><span class="tag req">Фінал</span></span>
+          </span>
+          <span class="check-wrap">
+            <input class="check-input" type="checkbox" id="chk10" aria-label="Позначити крок 10 пройденим" />
+            <label class="check" for="chk10"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></label>
+            <label class="check-label" for="chk10">Пройдено</label>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="block result">
+            <h4>Цінний кінцевий результат</h4>
+            <p>Фінальна атестація стажування. Тут ти підтверджуєш, що володієш CRM на рівні, потрібному для самостійної роботи з клієнтами. Здав — вітаємо в команді KEVIN! 🎓</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== RES ===== -->
+<section class="res wrap" id="res">
+  <div class="eyebrow"><span class="dot"></span>Бібліотека курсів</div>
+  <h2 class="sec-title">Усі матеріали — в одному місці</h2>
+  <div class="res-grid">
+    <a class="res-card" href="https://kevin-2024.kwiga.com/courses/kurs-pro-kompaniiu-kevin" target="_blank" rel="noopener">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+      <h3>Про компанію KEVIN</h3>
+      <p>Базовий курс для всіх нових співробітників. Місія, цінності, продукт, команда.</p>
+      <div class="cta">Відкрити курс →</div>
+    </a>
+    <a class="res-card" href="https://kevin-2024.kwiga.com/courses/menedzher-z-prodazhu-pre-saleonbording-rwl" target="_blank" rel="noopener">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+      <h3>Курс «Менеджер Pre-Sale»</h3>
+      <p>Спеціалізований курс твоєї ролі. 3 модулі: скрипт, CRM, фінальна підготовка до атестації.</p>
+      <div class="cta">Відкрити курс →</div>
+    </a>
+    <a class="res-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfzY86bA8ZYlU2tPurjt4hh0w59q_9_sVVMZTsubiYv8RzaKQ/viewform" target="_blank" rel="noopener">
+      <span class="ico teal"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+      <h3>Анкета співробітника</h3>
+      <p>Коротка форма з персональними даними для HR-обліку.</p>
+      <div class="cta">Відкрити форму →</div>
+    </a>
+  </div>
+  <p class="note" style="max-width:640px;margin-top:26px">«Кожен експерт колись був новачком. Ти на правильному шляху.»</p>
+</section>
+
+<input type="checkbox" id="celebDismiss" tabindex="-1" aria-hidden="true" />
+<div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
+  <div class="confetti-css" aria-hidden="true">
+    <i style="--x:33.1%;--dx:-63px;--rot:272deg;--dur:2.74s;--delay:0.8s;--c:#FFD300"></i>
+    <i style="--x:37.1%;--dx:-80px;--rot:13deg;--dur:2.67s;--delay:0.65s;--c:#3DB4BF"></i>
+    <i style="--x:8.7%;--dx:-74px;--rot:-136deg;--dur:4.25s;--delay:0.19s;--c:#56433b"></i>
+    <i style="--x:23.4%;--dx:23px;--rot:806deg;--dur:3.75s;--delay:0.6s;--c:#FFF2B8"></i>
+    <i style="--x:95.7%;--dx:-82px;--rot:645deg;--dur:3.18s;--delay:0.22s;--c:#2A8B94"></i>
+    <i style="--x:13.3%;--dx:-34px;--rot:569deg;--dur:2.96s;--delay:0.87s;--c:#FFFFFF"></i>
+    <i style="--x:63.3%;--dx:-23px;--rot:86deg;--dur:2.73s;--delay:0.09s;--c:#E8BE00"></i>
+    <i style="--x:21.8%;--dx:32px;--rot:-130deg;--dur:3.23s;--delay:0.88s;--c:#A8DEE4"></i>
+    <i style="--x:45.5%;--dx:-36px;--rot:530deg;--dur:4.0s;--delay:0.37s;--c:#FFD300"></i>
+    <i style="--x:57.1%;--dx:5px;--rot:675deg;--dur:4.06s;--delay:0.43s;--c:#3DB4BF"></i>
+    <i style="--x:96.1%;--dx:-69px;--rot:-147deg;--dur:4.11s;--delay:0.23s;--c:#56433b"></i>
+    <i style="--x:48.9%;--dx:-83px;--rot:303deg;--dur:4.13s;--delay:0.86s;--c:#FFF2B8"></i>
+    <i style="--x:86.0%;--dx:-34px;--rot:352deg;--dur:3.79s;--delay:0.87s;--c:#2A8B94"></i>
+    <i style="--x:45.8%;--dx:61px;--rot:800deg;--dur:3.55s;--delay:1.0s;--c:#FFFFFF"></i>
+    <i style="--x:7.8%;--dx:36px;--rot:265deg;--dur:4.59s;--delay:1.23s;--c:#E8BE00"></i>
+    <i style="--x:29.3%;--dx:-21px;--rot:304deg;--dur:2.65s;--delay:0.69s;--c:#A8DEE4"></i>
+    <i style="--x:18.1%;--dx:-69px;--rot:-794deg;--dur:4.14s;--delay:0.19s;--c:#FFD300"></i>
+    <i style="--x:25.8%;--dx:-20px;--rot:669deg;--dur:2.76s;--delay:0.67s;--c:#3DB4BF"></i>
+    <i style="--x:54.7%;--dx:69px;--rot:575deg;--dur:4.33s;--delay:0.42s;--c:#56433b"></i>
+    <i style="--x:41.9%;--dx:-25px;--rot:692deg;--dur:4.52s;--delay:0.23s;--c:#FFF2B8"></i>
+    <i style="--x:18.9%;--dx:-48px;--rot:-480deg;--dur:3.57s;--delay:0.88s;--c:#2A8B94"></i>
+    <i style="--x:27.2%;--dx:-89px;--rot:-146deg;--dur:3.34s;--delay:0.85s;--c:#FFFFFF"></i>
+    <i style="--x:93.5%;--dx:34px;--rot:28deg;--dur:3.84s;--delay:1.01s;--c:#E8BE00"></i>
+    <i style="--x:7.2%;--dx:72px;--rot:504deg;--dur:4.35s;--delay:1.2s;--c:#A8DEE4"></i>
+    <i style="--x:39.7%;--dx:-18px;--rot:-714deg;--dur:3.87s;--delay:0.09s;--c:#FFD300"></i>
+    <i style="--x:8.5%;--dx:-52px;--rot:-608deg;--dur:3.28s;--delay:0.08s;--c:#3DB4BF"></i>
+    <i style="--x:2.0%;--dx:-63px;--rot:-717deg;--dur:3.33s;--delay:0.04s;--c:#56433b"></i>
+    <i style="--x:85.9%;--dx:21px;--rot:-633deg;--dur:3.1s;--delay:0.52s;--c:#FFF2B8"></i>
+    <i style="--x:37.0%;--dx:-68px;--rot:628deg;--dur:4.59s;--delay:0.7s;--c:#2A8B94"></i>
+    <i style="--x:48.4%;--dx:-75px;--rot:-716deg;--dur:3.29s;--delay:0.4s;--c:#FFFFFF"></i>
+    <i style="--x:81.6%;--dx:-61px;--rot:-858deg;--dur:4.5s;--delay:0.79s;--c:#E8BE00"></i>
+    <i style="--x:16.1%;--dx:8px;--rot:-851deg;--dur:3.66s;--delay:1.47s;--c:#A8DEE4"></i>
+    <i style="--x:84.9%;--dx:35px;--rot:-430deg;--dur:3.33s;--delay:0.25s;--c:#FFD300"></i>
+    <i style="--x:76.1%;--dx:6px;--rot:502deg;--dur:3.26s;--delay:0.33s;--c:#3DB4BF"></i>
+    <i style="--x:79.9%;--dx:87px;--rot:635deg;--dur:4.21s;--delay:1.23s;--c:#56433b"></i>
+    <i style="--x:73.0%;--dx:-49px;--rot:32deg;--dur:3.31s;--delay:0.04s;--c:#FFF2B8"></i>
+    <i style="--x:4.7%;--dx:-40px;--rot:-433deg;--dur:3.99s;--delay:1.43s;--c:#2A8B94"></i>
+    <i style="--x:44.9%;--dx:79px;--rot:878deg;--dur:4.51s;--delay:0.55s;--c:#FFFFFF"></i>
+    <i style="--x:23.2%;--dx:-49px;--rot:-546deg;--dur:3.01s;--delay:0.94s;--c:#E8BE00"></i>
+    <i style="--x:88.4%;--dx:61px;--rot:-37deg;--dur:3.91s;--delay:1.2s;--c:#A8DEE4"></i>
+    <i style="--x:10.1%;--dx:29px;--rot:738deg;--dur:4.16s;--delay:1.13s;--c:#FFD300"></i>
+    <i style="--x:47.9%;--dx:-58px;--rot:520deg;--dur:3.27s;--delay:1.2s;--c:#3DB4BF"></i>
+    <i style="--x:95.3%;--dx:-19px;--rot:-178deg;--dur:4.49s;--delay:1.09s;--c:#56433b"></i>
+    <i style="--x:18.3%;--dx:-67px;--rot:-628deg;--dur:4.41s;--delay:1.21s;--c:#FFF2B8"></i>
+    <i style="--x:16.0%;--dx:59px;--rot:865deg;--dur:3.91s;--delay:0.53s;--c:#2A8B94"></i>
+    <i style="--x:54.7%;--dx:-66px;--rot:-874deg;--dur:4.54s;--delay:0.97s;--c:#FFFFFF"></i>
+    <i style="--x:52.6%;--dx:78px;--rot:-119deg;--dur:4.34s;--delay:1.24s;--c:#E8BE00"></i>
+    <i style="--x:22.3%;--dx:-45px;--rot:-373deg;--dur:3.08s;--delay:0.88s;--c:#A8DEE4"></i>
+  </div>
+ <div class="celebrate-scroll">
+  <div class="celebrate-card">
+    <div class="celebrate-emoji">🎉</div>
+    <h2 id="celebTitle">Стажування завершено!</h2>
+    <p>
+      Усі 10 кроків позаду. Ти склав(ла) екзамен по CRM і офіційно став(ла) частиною команди KEVIN.
+      Час брати клієнтів і показувати результат!
+    </p>
+    <div class="celebrate-actions">
+      <label class="btn-y" id="celebClose" for="celebDismiss">До матеріалів →</label>
+      <button class="reset" id="resetBtn">Скинути прогрес</button>
+    </div>
+  </div>
+ </div>
+</div>
+
+<footer><b>KEVIN</b> · План стажування Pre-Sale менеджера · 2026</footer>
+
+<script>
+(function(){
+  function safe(name, fn){
+    try{ fn(); }
+    catch(e){ if (window.console && console.warn) console.warn('[KEVIN onboarding] ' + name, e); }
+  }
+
+  /* ============ 1. REVEAL — найперше, щоб контент точно з'явився ============ */
+  safe('reveal', function(){
+    var items = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    function showAll(){ items.forEach(function(i){ i.classList.add('in'); }); }
+    if (!('IntersectionObserver' in window)){ showAll(); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold:0.06, rootMargin:'0px 0px -40px 0px'});
+    items.forEach(function(i){ io.observe(i); });
+    // страховка: якщо через 1.2 с не показався жоден блок — показуємо всі
+    setTimeout(function(){ if (!document.querySelector('.reveal.in')) showAll(); }, 1200);
+  });
+
+  /* ============ 2. Прогрес і чекбокси ============ */
+  var STORAGE_KEY = 'kevin-onboarding-presale-progress-v1';
+  var inputs = Array.prototype.slice.call(document.querySelectorAll('.check-input'));
+  var total = inputs.length || 1;
+  var bar = document.getElementById('pbar');
+  var cnt = document.getElementById('cnt');
+  var counterEl = document.querySelector('.counter');
+  var counterRing = document.querySelector('.counter-ring');
+  var rmSteps = Array.prototype.slice.call(document.querySelectorAll('.rstep'));
+  var rmSummary = document.getElementById('rmSummary');
+  var modal = document.getElementById('celebrate');
+  var celebrated = false;
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Object.prototype.toString.call(arr) === '[object Array]' ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inputs.map(function(i){ return !!i.checked; })));
+    }catch(e){}
+  }
+  function clearState(){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
+
+  function syncOne(input){
+    var on = !!input.checked;
+    var card = input.closest ? input.closest('.card') : null;
+    var node = input.closest ? input.closest('.node') : null;
+    if (card) card.classList.toggle('done', on);
+    if (node) node.classList.toggle('done', on);
+  }
+  function doneCount(){
+    var n = 0;
+    inputs.forEach(function(i){ if (i.checked) n++; });
+    return n;
+  }
+  function updateRoadmap(){
+    var firstUnfinished = -1;
+    inputs.forEach(function(input, i){
+      var step = rmSteps[i];
+      if (!step) return;
+      step.classList.toggle('done', !!input.checked);
+      step.classList.remove('current');
+      if (!input.checked && firstUnfinished === -1) firstUnfinished = i;
+    });
+    if (firstUnfinished !== -1 && rmSteps[firstUnfinished]) rmSteps[firstUnfinished].classList.add('current');
+  }
+  function update(persist){
+    var d = doneCount();
+    var pct = d / total * 100;
+    if (bar) bar.style.width = pct + '%';
+    if (cnt) cnt.textContent = d + ' / ' + total;
+    if (rmSummary) rmSummary.textContent = d + ' з ' + total + ' пройдено';
+    if (counterEl) counterEl.classList.toggle('done-all', d === total);
+    if (counterRing) counterRing.style.setProperty('--p', pct);
+    updateRoadmap();
+    if (d === total && !celebrated){ celebrated = true; setTimeout(openModal, 320); }
+    if (d < total) celebrated = false;
+    if (persist !== false) saveState();
+  }
+
+  safe('checkboxes', function(){
+    var saved = loadState();
+    inputs.forEach(function(input, i){
+      if (saved[i]) input.checked = true;
+      syncOne(input);
+      input.addEventListener('change', function(){ syncOne(input); update(); });
+    });
+  });
+
+  /* ============ 3. Модалка ============ */
+  var lockedScrollY = 0;
+  function openModal(){
+    if (!modal) return;
+    lockedScrollY = window.scrollY || window.pageYOffset || 0;
+    modal.classList.add('on');
+    document.body.classList.add('modal-open');
+    document.body.style.position = 'fixed';
+    document.body.style.top = (-lockedScrollY) + 'px';
+    document.body.style.width = '100%';
+    modal.scrollTop = 0;
+  }
+  function closeModal(scrollToNext){
+    if (!modal) return;
+    modal.classList.remove('on');
+    document.body.classList.remove('modal-open');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    window.scrollTo(0, lockedScrollY);
+    if (scrollToNext){
+      var n = document.getElementById('res');
+      if (n) setTimeout(function(){ n.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+    }
+  }
+
+  safe('modal', function(){
+    // кнопка «Що далі» — це лейбл прихованого чекбокса, тож слухаємо його стан
+    var dismiss = document.getElementById('celebDismiss');
+    if (dismiss) dismiss.addEventListener('change', function(){
+      if (dismiss.checked){ dismiss.checked = false; closeModal(true); }
+    });
+    if (modal){
+      modal.addEventListener('click', function(e){
+        if (e.target === modal || (e.target.classList && e.target.classList.contains('celebrate-scroll'))) closeModal(false);
+      });
+    }
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && modal && modal.classList.contains('on')) closeModal(false);
+    });
+    var reset = document.getElementById('resetBtn');
+    if (reset) reset.addEventListener('click', function(){
+      inputs.forEach(function(i){ i.checked = false; syncOne(i); });
+      if (dismiss) dismiss.checked = false;
+      celebrated = false;
+      clearState();
+      closeModal(false);
+      update(false);
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  /* ============ 4. Висота липкої шапки ============ */
+  safe('topbar', function(){
+    var topbar = document.querySelector('.topbar');
+    if (!topbar) return;
+    function sync(){
+      var h = Math.round(topbar.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--topbar-h', h + 'px');
+    }
+    sync();
+    window.addEventListener('resize', sync);
+    window.addEventListener('orientationchange', function(){ setTimeout(sync, 220); });
+    if ('ResizeObserver' in window) new ResizeObserver(sync).observe(topbar);
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then){
+      document.fonts.ready.then(sync)['catch'](function(){});
+    }
+  });
+
+  /* ============ 5. Підсвітка активного розділу ============ */
+  safe('nav', function(){
+    var pills = Array.prototype.slice.call(document.querySelectorAll('.navpill'));
+    var strip = document.getElementById('nav');
+    var sections = ['s1','s2','s3','res'].map(function(id){ return document.getElementById(id); });
+    var last = -1;
+    function centerPill(p){
+      if (!strip || strip.scrollWidth <= strip.clientWidth + 4 || !p.offsetWidth) return;
+      var target = p.offsetLeft - (strip.clientWidth - p.offsetWidth) / 2;
+      if (strip.scrollTo) strip.scrollTo({left: Math.max(0, target), behavior:'smooth'});
+      else strip.scrollLeft = Math.max(0, target);
+    }
+    // Явний скрол по кліку: однакова позиція в усіх браузерах
+    function goTo(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      var raw = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h'), 10);
+      var head = (raw > 0 ? raw : 96) + 14;
+      var y = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - head;
+      window.scrollTo({top: Math.max(0, y), behavior:'smooth'});
+    }
+    Array.prototype.slice.call(document.querySelectorAll('.navpill,.rstep')).forEach(function(a){
+      a.addEventListener('click', function(e){
+        var id = a.getAttribute('href');
+        if (!id || id.charAt(0) !== '#') return;
+        e.preventDefault();
+        goTo(id.slice(1));
+        try{ if (history.replaceState) history.replaceState(null, '', id); }catch(err){}
+      });
+    });
+
+    function spy(){
+      var raw = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h'), 10);
+      var offset = (raw > 0 ? raw : 110) + 50;
+      var pos = (window.scrollY || window.pageYOffset || 0) + offset, current = 0;
+      sections.forEach(function(s, i){ if (s && s.offsetTop <= pos) current = i; });
+      pills.forEach(function(p, i){ p.classList.toggle('active', i === current); });
+      if (current !== last){ last = current; if (pills[current]) centerPill(pills[current]); }
+    }
+    window.addEventListener('scroll', spy, {passive:true});
+    window.addEventListener('resize', spy);
+    spy();
+  });
+
+  /* ============ 7. Перший рендер ============ */
+  safe('init', function(){
+    var initDone = doneCount() === total;
+    if (initDone) celebrated = true;
+    update(false);
+    if (initDone) celebrated = false;
+  });
+})();
+</script>
+
+</body>
+</html>
